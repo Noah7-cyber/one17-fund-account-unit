@@ -1,0 +1,2309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Account Unit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;700&family=Inter:wght@400&family=Roboto:wght@700&family=Nunito:wght@400&family=Public+Sans:wght@500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'Source Sans Pro',sans-serif;
+      background:#f5f5f5;
+      display:flex;
+      min-height:100vh;
+    }
+    .sidebar {
+      width:220px;
+      background:#000;
+      flex-shrink:0;
+      position:relative;
+      display:flex;
+      flex-direction:column;
+    }
+    .sidebar-logo {
+      width:200px; height:70px;
+      margin:16px auto 25px;
+      background:#333;
+      border-radius:4px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-shrink:0;
+    }
+    .nav-active-bg {
+      position:absolute;
+      z-index:0;
+      top:151px; left:6px;
+      width:208px; height:56px;
+      background:#228b22;
+      border-radius:30px;
+      transition:top .25s ease;
+    }
+    .nav-items {
+      position:relative;
+      z-index:1;
+      padding:36px 0 0 28px;
+      display:flex;
+      flex-direction:column;
+      gap:0;
+    }
+    .nav-item {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      height:64px;
+      font-size:14px;
+      font-weight:700;
+      color:#fff;
+      cursor:pointer;
+    }
+    .nav-item.active {
+      font-weight:700;
+      letter-spacing:-0.154px;
+    }
+    .nav-item svg { width:24px; height:24px; flex-shrink:0; }
+    .nav-item.active svg path,
+    .nav-item.active svg circle,
+    .nav-item.active svg rect { stroke:#fff; }
+    .main {
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      min-width:0;
+    }
+    .header {
+      background:#fff;
+      height:102px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 33px;
+      flex-shrink:0;
+      width:100%;
+    }
+    .header-title h1 {
+      font-size:36px;
+      font-weight:700;
+      line-height:1.2;
+    }
+    .header-title span { font-size:18px; font-weight:400; display:block; }
+    .header-right {
+      display:flex;
+      align-items:center;
+      gap:20px;
+    }
+    .search-bar {
+      background:#f5f4f6;
+      border-radius:8px;
+      padding:12px 16px;
+      width:167px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .search-bar input {
+      border:none; background:transparent; outline:none;
+      font-family:'Nunito',sans-serif;
+      font-size:14px; color:#7c7c8d; width:100%;
+    }
+    .notification-wrap {
+      position:relative;
+      width:30px; height:32px;
+      cursor:pointer;
+    }
+    .notification-badge {
+      position:absolute;
+      top:-6px; right:-6px;
+      width:18px; height:18px;
+      background:#228b22;
+      border-radius:50%;
+      display:flex;
+      align-items:center; justify-content:center;
+      font-family:'Public Sans',sans-serif;
+      font-weight:500; font-size:13px; color:#fff;
+    }
+    .user-info {
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .user-avatar {
+      width:48px; height:48px;
+      border-radius:50%;
+      background:#c4c4c4;
+      flex-shrink:0;
+    }
+    .user-name {
+      font-size:18px; font-weight:700;
+      line-height:1.2; color:#0f151f;
+    }
+    .user-name small { font-weight:400; display:block; }
+    .page { display:none; }
+    .page.active { display:block; }
+    .content {
+      padding:26px 33px 40px;
+      flex:1;
+    }
+    .kpi-row {
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:34px;
+    }
+    .kpi-card {
+      background:#fff;
+      border-radius:7.3px;
+      padding:20px 16px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      height:181px;
+    }
+    .kpi-top {
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+    }
+    .kpi-icon {
+      width:52px; height:45px;
+      border-radius:3.65px;
+      display:flex;
+      align-items:center; justify-content:center;
+    }
+    .kpi-icon svg { width:28px; height:28px; }
+    .kpi-badge {
+      display:flex;
+      align-items:center;
+      gap:4px;
+      border-radius:6px;
+      font-size:14.67px;
+      white-space:nowrap;
+    }
+    .kpi-badge.up { color:#00b454; }
+    .kpi-badge.down { color:#e50303; }
+    .kpi-badge svg { width:22px; height:22px; }
+    .kpi-value {
+      font-size:26.25px;
+      font-weight:700;
+      line-height:1.2;
+    }
+    .kpi-sub {
+      font-size:16px;
+      font-weight:400;
+      display:block;
+    }
+    .action-bar {
+      display:flex;
+      gap:39px;
+      margin-top:21px;
+    }
+    .action-btn {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      border-radius:10px;
+      border:none;
+      font-family:'Source Sans Pro',sans-serif;
+      font-size:14.67px; font-weight:400;
+      cursor:pointer;
+      height:36px;
+      padding:0 32px;
+      flex:1;
+      max-width:178px;
+    }
+    .action-btn svg { width:24px; height:24px; flex-shrink:0; }
+    .action-btn.green { background:#228b22; color:#fff; }
+    .action-btn.blue { background:#313eb2; color:#fff; }
+    .action-btn.gray { background:#e5e5e5; color:#000; }
+    .charts-row {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:42px;
+      margin-top:26px;
+    }
+    .chart-card {
+      background:#fff;
+      border-radius:10px;
+      padding:24px 20px;
+    }
+    .chart-title {
+      font-size:16.32px;
+      font-weight:700;
+      line-height:1.25;
+      margin-bottom:16px;
+    }
+    .chart-body-wrap {
+      position:relative;
+      margin-left:50px;
+    }
+    .chart-y-axis {
+      position:absolute;
+      left:-50px;
+      top:0;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      height:100%;
+      font-size:12.24px;
+      font-weight:300;
+      color:#000;
+      padding:4px 0;
+    }
+    .bar-chart {
+      display:flex;
+      justify-content:space-around;
+      align-items:flex-end;
+      height:240px;
+    }
+    .bar-col { display:flex; flex-direction:column; align-items:center; }
+    .bar-group { display:flex; gap:4px; align-items:flex-end; }
+    .bar { width:19px; border-radius:2px 2px 0 0; min-height:4px; }
+    .bar.green { background:#228b22; }
+    .bar.blue { background:#313eb2; }
+    .bar.red { background:#e50303; }
+    .bar.green-bright { background:#00b454; }
+    .chart-x-label {
+      text-align:center;
+      font-size:12.24px;
+      font-family:'Inter',sans-serif;
+      margin-top:8px;
+    }
+    .chart-legend {
+      display:flex;
+      justify-content:center;
+      gap:24px;
+      margin-top:16px;
+    }
+    .legend-item {
+      display:flex;
+      align-items:center;
+      gap:6px;
+      font-size:11.43px;
+    }
+    .legend-swatch {
+      width:11px; height:10px;
+      border-radius:2px;
+      flex-shrink:0;
+    }
+    .bottom-row {
+      display:grid;
+      grid-template-columns:5fr 3fr;
+      gap:39px;
+      margin-top:28px;
+    }
+    .donut-section {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      padding:20px 0;
+    }
+    .donut-value {
+      font-size:20px;
+      font-weight:700;
+      color:#00b454;
+      text-align:center;
+      line-height:1.25;
+      margin-top:16px;
+    }
+    .donut-legend {
+      display:flex;
+      gap:32px;
+      justify-content:center;
+      margin-top:10px;
+    }
+    .priority-alerts {
+      background:#fff;
+      border-radius:10px;
+      padding:24px;
+      margin-top:28px;
+    }
+    .priority-header {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:20px;
+    }
+    .priority-header span { font-weight:700; font-size:14px; }
+    .alerts-grid {
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+    }
+    .alert-card {
+      flex:1;
+      min-width:300px;
+      padding:14px 16px;
+      border-radius:13.68px;
+      display:flex;
+      align-items:flex-start;
+      gap:12px;
+      font-size:16.41px;
+      line-height:1.6;
+      letter-spacing:-0.18px;
+    }
+    .alert-card.red { background:rgba(229,3,3,0.1); color:#e50303; }
+    .alert-card.amber { background:rgba(243,157,28,0.1); color:#f39d1c; }
+    .alert-card.green { background:rgba(0,180,84,0.1); color:#00b454; }
+    .alert-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:7px; }
+    .alert-card.red .alert-dot { background:#e50303; }
+    .alert-card.amber .alert-dot { background:#f39d1c; }
+    .alert-card.green .alert-dot { background:#00b454; }
+    .alert-tag { font-size:12px; font-weight:600; text-transform:uppercase; opacity:0.7; }
+    .fin-header-text { font-size:14px; font-weight:400; color:#000; margin-bottom:16px; line-height:1.4; }
+    .fin-tabs { display:flex; gap:4px; margin-bottom:0; background:#dddcdc; border-radius:10px; padding:4px; }
+    .fin-tab { padding:4px 0; width:140px; text-align:center; font-size:14.67px; border-radius:10px; cursor:pointer; color:#000; }
+    .fin-tab.active { background:#fff; color:#000; }
+    .fin-toolbar { display:flex; gap:12px; margin-top:10px; align-items:center; }
+    .fin-search { display:flex; align-items:center; gap:8px; padding:8px 16px; border:1px solid #e5e5e5; border-radius:10px; flex:1; max-width:850px; }
+    .fin-search input { border:none; outline:none; font-size:14.67px; font-family:'Source Sans Pro',sans-serif; width:100%; background:transparent; }
+    .fin-search svg { width:24px; height:24px; flex-shrink:0; }
+    .fin-tool-btn { display:flex; align-items:center; gap:8px; padding:8px 16px; border:1px solid #e5e5e5; border-radius:10px; font-size:14.67px; cursor:pointer; background:#fff; }
+    .fin-tool-btn svg { width:24px; height:24px; }
+    .fin-balance-card {
+      background:linear-gradient(135deg,#228b22,#00b454);
+      border-radius:10px;
+      padding:20px 24px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-top:16px;
+      color:#fff;
+    }
+    .fin-balance-label { font-size:14.67px; }
+    .fin-balance-amount { font-size:33.79px; font-weight:700; }
+    .fin-balance-right { text-align:right; }
+    .fin-table-wrap {
+      background:#fff;
+      border-radius:10px;
+      margin-top:16px;
+      overflow:hidden;
+    }
+    .fin-table { width:100%; border-collapse:collapse; }
+    .fin-table th {
+      background:#f5f5f5;
+      padding:12px 10px;
+      text-align:left;
+      font-size:14px;
+      font-weight:700;
+      letter-spacing:-0.154px;
+      white-space:nowrap;
+    }
+    .fin-table th:first-child { padding-left:13px; }
+    .fin-table td {
+      padding:12px 10px;
+      font-size:14px;
+      border-bottom:1px solid #e5e5e5;
+      white-space:nowrap;
+    }
+    .fin-table td:first-child { padding-left:13px; }
+    .fin-status {
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:4px 12px;
+      border-radius:10px;
+      font-size:14.67px;
+    }
+    .fin-status.posted { background:rgba(0,180,84,0.1); color:#00b454; }
+    .fin-status.pending { background:rgba(243,157,28,0.1); color:#f39d1c; }
+    .fin-status.reconciled { background:rgba(49,62,178,0.1); color:#313eb2; }
+    .fin-receipt { width:24px; height:24px; cursor:pointer; }
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.4); z-index:999; display:flex; align-items:center; justify-content:center; }
+    .modal-box { width:311px; min-height:364px; background:#fff; border-radius:10px; padding:14px; display:flex; flex-direction:column; }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+    .modal-header span { font-size:14.67px; color:#000; }
+    .modal-close { width:14px; height:14px; cursor:pointer; }
+    .modal-stepper { display:flex; align-items:center; justify-content:space-between; margin:12px 0 16px; }
+    .modal-step { width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:8px; color:#000; background:#e5e5e5; flex-shrink:0; }
+    .modal-step.active { background:#228b22; color:#fff; }
+    .modal-step.done { background:#228b22; color:#fff; font-size:10px; }
+    .modal-step-line { flex:1; height:2px; background:#e5e5e5; margin:0 4px; }
+    .modal-step-line.done { background:#228b22; }
+    .modal-body { flex:1; font-size:10px; color:#000; }
+    .modal-body .field-label { margin-top:12px; margin-bottom:4px; }
+    .modal-body .field-input { width:100%; padding:8px 10px; border:1px solid #f5f5f5; border-radius:10px; font-size:10px; font-family:'Source Sans Pro',sans-serif; background:#f5f5f5; outline:none; }
+    .modal-body .field-row { display:flex; gap:8px; }
+    .modal-body .field-row .field-input { width:0; flex:1; }
+    .modal-footer { display:flex; justify-content:space-between; align-items:center; margin-top:14px; }
+    .modal-btn { padding:4px 12px; border-radius:10px; font-size:10px; font-family:'Source Sans Pro',sans-serif; cursor:pointer; }
+    .modal-btn-prev { border:1px solid #f5f5f5; background:#fff; color:#000; }
+    .modal-btn-next { border:none; background:#228b22; color:#fff; }
+    .modal-body textarea.field-input { resize:none; min-height:40px; }
+    .approver-card { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:#fff; border-radius:10px; margin-bottom:6px; border:1px solid #f5f5f5; }
+    .approver-info { display:flex; flex-direction:column; }
+    .approver-role { font-size:7.5px; color:#000; }
+    .approver-name { font-size:7.5px; color:#000; }
+    .approver-badge { font-size:7.5px; padding:2px 8px; border-radius:10px; }
+    .modal-success-icon { width:44px; height:44px; border-radius:50%; background:#228b22; display:flex; align-items:center; justify-content:center; margin:0 auto 12px; }
+    .modal-success-icon svg { width:20px; height:20px; stroke:#fff; }
+    .capex-dropdown { position:absolute; top:100%; left:0; z-index:50; width:140px; background:#fff; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.1); margin-top:4px; padding:6px 0; }
+    .capex-dropdown-item { padding:8px 14px; font-size:14px; cursor:pointer; color:#000; }
+    .capex-dropdown-item:hover { background:#f5f5f5; }
+    .pr-tabs { display:flex; gap:4px; background:#dddcdc; border-radius:10px; padding:4px; }
+    .pr-tab { padding:4px 0; width:140px; text-align:center; font-size:14.67px; border-radius:10px; cursor:pointer; color:#000; }
+    .pr-tab.active { background:#f5f5f5; color:#000; }
+    .pr-cards { display:flex; gap:16px; margin-top:16px; }
+    .pr-card { flex:1; border-radius:10px; padding:20px; position:relative; overflow:hidden; }
+    .pr-card.orange { background:linear-gradient(135deg,#fd4f00,#972f00); color:#fff; }
+    .pr-card.green { background:linear-gradient(135deg,#228b22,#092509); color:#fff; }
+    .pr-card.purple { background:linear-gradient(135deg,#313eb2,#151a4c); color:#fff; }
+    .pr-card.yellow { background:linear-gradient(135deg,#f39d1c,#8d5b10); color:#000; }
+    .pr-card-icon { position:absolute; top:14px; right:16px; width:36px; height:36px; opacity:0.3; }
+    .pr-card-label { font-size:14.67px; }
+    .pr-card-value { font-size:33.79px; font-weight:700; margin-top:4px; }
+    .pr-card-sub { font-size:14.67px; margin-top:12px; }
+    .pr-charts { display:flex; gap:16px; margin-top:16px; }
+    .pr-chart-panel { flex:1; background:#fff; border-radius:10px; padding:20px; }
+    .pr-chart-title { font-size:16.32px; font-weight:700; margin-bottom:16px; }
+    .pr-chart-body { display:flex; flex-direction:column; }
+    .pr-bar-chart { display:flex; gap:12px; }
+    .pr-bar-y { display:flex; flex-direction:column; justify-content:space-between; font-size:12px; color:#000; opacity:0.6; padding:4px 0; min-height:200px; }
+    .pr-bars { flex:1; display:flex; align-items:flex-end; gap:16px; }
+    .pr-bar-group { flex:1; display:flex; flex-direction:column; align-items:center; }
+    .pr-bar-label { font-size:12px; color:#000; margin-top:8px; }
+    .pr-bar-track { width:40px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:200px; gap:2px; }
+    .pr-bar { width:100%; border-radius:4px; min-height:4px; }
+    .pr-bar.red { background:#e50303; }
+    .pr-bar.green { background:#00b454; }
+    .pr-chart-legend { font-size:11px; color:#000; margin-top:8px; display:flex; align-items:center; gap:4px; }
+    .pr-legend-dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+    .pr-legend-dot.red { background:#e50303; }
+    .pr-legend-dot.green { background:#00b454; }
+    .pr-donut { position:relative; width:200px; height:200px; }
+    .pr-donut svg { width:100%; height:100%; }
+    .pr-donut-center { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:16px; font-weight:600; }
+    .pr-donut-labels { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:12px; font-size:14px; }
+    .pr-donut-labels span { display:flex; align-items:center; gap:6px; }
+    .pr-dot { width:12px; height:12px; border-radius:50%; display:inline-block; }
+    .pr-alerts { display:flex; gap:16px; margin-top:16px; }
+    .pr-alert-card { flex:1; background:#fff; border-radius:10px; padding:20px; position:relative; padding-left:60px; min-height:90px; display:flex; flex-direction:column; justify-content:center; }
+    .pr-alert-icon { position:absolute; top:16px; left:16px; width:32px; height:32px; }
+    .pr-alert-icon svg { width:32px; height:32px; }
+    .pr-alert-val { font-size:24px; font-weight:700; }
+    .pr-alert-title { font-size:14px; margin-top:2px; }
+    .pr-alert-detail { font-size:12px; margin-top:2px; }
+    .pr-alert-card.red .pr-alert-val,
+    .pr-alert-card.red .pr-alert-title,
+    .pr-alert-card.red .pr-alert-detail { color:#e50303; }
+    .pr-alert-card.amber .pr-alert-val,
+    .pr-alert-card.amber .pr-alert-title,
+    .pr-alert-card.amber .pr-alert-detail { color:#f39d1c; }
+    .pr-alert-card.green2 .pr-alert-val,
+    .pr-alert-card.green2 .pr-alert-title,
+    .pr-alert-card.green2 .pr-alert-detail { color:#228b22; }
+    .pr-toolbar { display:flex; gap:8px; align-items:center; margin-top:16px; }
+    .pr-search-wrap { display:flex; align-items:center; background:#fff; border:1px solid #e5e5e5; border-radius:10px; padding:0 12px; flex:1; max-width:360px; height:36px; }
+    .pr-search-wrap svg { width:16px; height:16px; flex-shrink:0; }
+    .pr-search-input { border:none; outline:none; font:14px 'Source Sans Pro',sans-serif; color:#000; margin-left:8px; width:100%; }
+    .pr-search-input::placeholder { color:#888; }
+    .pr-toolbar-btn { display:flex; align-items:center; gap:6px; padding:0 16px; height:36px; font:14px 'Source Sans Pro',sans-serif; border-radius:10px; cursor:pointer; }
+    .pr-table-wrap { background:#fff; border-radius:10px; margin-top:16px; overflow:hidden; }
+    .pr-invoice-table { width:100%; border-collapse:collapse; }
+    .pr-invoice-table th { text-align:left; padding:14px 13px; font-size:14px; font-weight:600; background:#f9f9f9; }
+    .pr-invoice-table td { padding:14px 13px; font-size:14px; border-top:1px solid #eee; }
+    .pr-badge { display:inline-block; border-radius:20px; font-size:12px; padding:4px 12px; text-transform:capitalize; }
+    .pr-dd { display:none; position:absolute; top:calc(100% + 4px); right:0; background:#fff; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.1); z-index:100; width:140px; padding:12px 0; }
+    .pr-dd-header { font-size:14px; font-weight:700; padding:4px 16px 12px; color:#000; }
+    .pr-dd-item { padding:6px 16px; font-size:14.67px; cursor:pointer; color:#000; }
+    .pr-dd-item:hover { background:#f5f5f5; }
+    .inv-modal { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.4); display:flex; align-items:center; justify-content:center; z-index:200; }
+    .inv-modal-box { background:#fff; border-radius:10px; width:311px; padding:18px 14px 8px; position:relative; }
+    .inv-modal-title { font-size:14.67px; margin-bottom:12px; }
+    .inv-close { position:absolute; top:18px; right:14px; width:11px; height:11px; cursor:pointer; }
+    .inv-field { margin-bottom:8px; }
+    .inv-label { font-size:10px; color:#000; margin-bottom:2px; }
+    .inv-input { width:100%; border:1px solid #f5f5f5; border-radius:10px; padding:0 8px; height:20px; font:10px 'Source Sans Pro',sans-serif; color:#000; outline:none; box-sizing:border-box; }
+    .inv-input-wrap { position:relative; display:inline-block; }
+    .inv-input-wrap .inv-input { padding-right:20px; }
+    .inv-input-icon { position:absolute; right:4px; top:3px; width:14px; height:14px; pointer-events:none; }
+    .inv-input-icon svg { width:14px; height:14px; }
+    .inv-row { display:flex; gap:8px; }
+    .inv-row .inv-field { flex:1; }
+    .inv-footer { display:flex; justify-content:flex-end; gap:8px; margin-top:12px; }
+    .inv-btn { border-radius:10px; height:20px; font:10px 'Source Sans Pro',sans-serif; cursor:pointer; padding:0 10px; display:flex; align-items:center; }
+    .inv-btn-outline { border:1px solid #f5f5f5; background:#fff; color:#000; }
+    .inv-btn-solid { border:none; background:#228b22; color:#fff; }
+    .bt-subtitle { font-size:36px; font-weight:700; color:#000; line-height:1.25; margin-bottom:4px; }
+    .bt-subtitle small { font-size:18px; font-weight:400; display:block; line-height:1.4; }
+    .bt-header-row { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:16px; }
+    .bt-cards { display:flex; gap:16px; }
+    .bt-card { flex:1; background:#fff; border-radius:10px; padding:20px; }
+    .bt-card-label { font-size:14.67px; color:#000; }
+    .bt-card-value { font-size:33.79px; font-weight:700; margin-top:4px; }
+    .bt-card-value.green { color:#228b22; }
+    .bt-card-value.blue { color:#313eb2; }
+    .bt-card-sub { font-size:14.67px; color:#000; margin-top:12px; }
+    .bt-section-header { display:flex; align-items:center; gap:18px; margin-top:24px; margin-bottom:12px; }
+    .bt-section-header svg { width:24px; height:24px; flex-shrink:0; display:block; }
+    .bt-section-header span { font-size:14px; letter-spacing:-0.154px; }
+    .bt-alerts { display:flex; gap:16px; }
+    .bt-alert-card { flex:1; border-radius:13.68px; padding:16px; min-height:85px; }
+    .bt-alert-card.red { background:#e50303; }
+    .bt-alert-card.amber { background:#f39d1c; }
+    .bt-alert-badges { display:flex; gap:6px; margin-bottom:8px; }
+    .bt-alert-badge { display:inline-flex; align-items:center; justify-content:center; height:21px; border-radius:10px; padding:0 8px; font-size:14px; }
+    .bt-alert-badge-outline { background:transparent; border:1px solid #e5e5e5; color:#e50303; }
+    .bt-alert-card.amber .bt-alert-badge-outline { color:#f39d1c; }
+    .bt-alert-badge-filled { background:#e50303; border:none; color:#e50303; }
+    .bt-alert-card.amber .bt-alert-badge-filled { background:#f39d1c; color:#f39d1c; }
+    .bt-alert-text { font-size:16.41px; color:#e50303; }
+    .bt-alert-card.amber .bt-alert-text { color:#f39d1c; }
+    .bt-charts { display:flex; gap:16px; margin-top:20px; }
+    .bt-chart-panel { background:#fff; border-radius:10px; padding:20px; }
+    .bt-chart-title { font-size:16.32px; font-weight:700; margin-bottom:16px; }
+    .bt-util-card { background:#fff; border-radius:10px; padding:20px; }
+    .bt-util-row { margin-bottom:24px; }
+    .bt-util-row:last-child { margin-bottom:0; }
+    .bt-util-top { display:flex; justify-content:space-between; font-size:16px; margin-bottom:8px; }
+    .bt-util-name { color:#000; }
+    .bt-util-pct { font-weight:700; }
+    .bt-util-pct.green { color:#228b22; }
+    .bt-util-pct.red { color:#e50303; }
+    .bt-util-bar { width:100%; height:7px; background:#d9d9d9; border-radius:10px; }
+    .bt-util-bar-fill { height:7px; border-radius:10px; }
+    .bt-table-wrap { background:#fff; border-radius:10.1px; margin-top:24px; overflow:hidden; }
+    .bt-table-top { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; }
+    .bt-table-title { font-size:16.32px; font-weight:700; color:#000; }
+    .bt-table-actions { display:flex; align-items:center; gap:8px; }
+    .bt-table-search { display:flex; align-items:center; border:1px solid #e5e5e5; border-radius:10px; padding:0 12px; height:36px; gap:8px; }
+    .bt-table-search input { border:none; outline:none; font:14.67px 'Source Sans Pro',sans-serif; color:#000; width:200px; }
+    .bt-table-filter { width:42px; height:36px; border:1px solid #e5e5e5; border-radius:10px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+    .bt-dept-table { width:100%; border-collapse:collapse; }
+    .bt-dept-table td { padding:10px 13px; border-top:1px solid #e5e5e5; font-size:14.14px; vertical-align:top; }
+    .bt-dept-table tr:first-child td { border-top:none; }
+    .bt-dept-label { font-size:14.14px; color:#000; }
+    .bt-dept-sub { font-size:14.14px; color:#000; margin-top:2px; }
+    .bt-dept-bar-wrap { display:flex; align-items:center; gap:8px; margin-top:4px; }
+    .bt-dept-bar { width:142px; height:7px; background:#d9d9d9; border-radius:10.1px; }
+    .bt-dept-bar-fill { height:7px; border-radius:10.1px; }
+    .bt-dept-pct { font-size:14.14px; }
+    .bt-dept-pct.green { color:#228b22; }
+    .bt-dept-pct.red { color:#e50303; }
+    .bt-view-btn { display:inline-flex; align-items:center; gap:6px; border-radius:10.1px; padding:4px 12px; font-size:14.82px; cursor:pointer; border:none; }
+    .bt-view-btn.green { background:rgba(0,180,84,0.1); color:#228b22; }
+    .bt-view-btn.red { background:rgba(229,3,3,0.1); color:#e50303; }
+    .bt-view-btn svg { width:19px; height:19px; }
+    .as-readiness-main { background:#262626; border-radius:12px; padding:24px; display:flex; align-items:center; gap:24px; flex-wrap:wrap; margin-bottom:24px; }
+    .as-gauge { width:107px; height:107px; flex-shrink:0; }
+    .as-gauge-bg { width:100%; height:100%; border-radius:50%; background:#00b454; display:flex; align-items:center; justify-content:center; }
+    .as-gauge-inner { width:95px; height:95px; border-radius:50%; background:#262626; display:flex; align-items:center; justify-content:center; }
+    .as-gauge-text { font-size:18px; font-weight:700; color:#fff; }
+    .as-readiness-info { flex:1; min-width:200px; }
+    .as-readiness-title { font-size:14px; color:#fff; opacity:0.8; }
+    .as-readiness-sub { font-size:14px; color:#fff; opacity:0.6; margin-bottom:12px; }
+    .as-readiness-status { display:flex; align-items:center; gap:8px; }
+    .as-readiness-status span { font-size:14px; color:#228b22; font-weight:600; }
+    .as-readiness-status svg { width:18px; height:18px; color:#228b22; }
+    .as-metrics { display:flex; gap:12px; }
+    .as-metric-card { background:#262626; border-radius:8px; padding:16px; min-width:180px; }
+    .as-metric-label { font-size:13px; color:#fff; opacity:0.8; margin-bottom:8px; }
+    .as-metric-value { font-size:30px; font-weight:700; color:#fff; }
+    .as-metric-bar { height:5px; background:#d9d9d9; border-radius:3px; margin-top:8px; overflow:hidden; }
+    .as-metric-fill { height:100%; border-radius:3px; }
+    .as-compliance-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:16px; }
+    .as-comp-card { background:#fff; border-radius:10px; padding:20px; }
+    .as-comp-title { font-size:18px; font-weight:700; color:#000; margin-bottom:8px; }
+    .as-comp-status { font-size:22px; font-weight:700; margin-bottom:12px; }
+    .as-comp-status.excellent { color:#228b22; }
+    .as-comp-status.good { color:#f39d1c; }
+    .as-comp-bar { height:8px; background:#d9d9d9; border-radius:4px; overflow:hidden; }
+    .as-comp-fill { height:100%; border-radius:4px; background:#228b22; }
+    .as-comp-fill.warning { background:#f39d1c; }
+    .as-comp-pct { font-size:12px; margin-top:8px; }
+    .as-comp-pct.excellent { color:#228b22; }
+    .as-comp-pct.warning { color:#f39d1c; }
+    .as-summary-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
+    .as-summary-card { padding:20px; border-radius:14px; }
+    .as-summary-card.green { background:rgba(34,139,34,0.1); }
+    .as-summary-card.orange { background:rgba(243,157,28,0.1); }
+    .as-summary-card.red { background:rgba(229,3,3,0.1); }
+    .as-summary-card.blue { background:rgba(49,62,178,0.1); }
+    .as-summary-value { font-size:32px; font-weight:700; margin-bottom:4px; }
+    .as-summary-card.green .as-summary-value { color:#228b22; }
+    .as-summary-card.orange .as-summary-value { color:#f39d1c; }
+    .as-summary-card.red .as-summary-value { color:#e50303; }
+    .as-summary-card.blue .as-summary-value { color:#313eb2; }
+    .as-summary-label { font-size:16px; font-weight:400; margin-bottom:4px; }
+    .as-summary-card.green .as-summary-label { color:#228b22; }
+    .as-summary-card.orange .as-summary-label { color:#f39d1c; }
+    .as-summary-card.red .as-summary-label { color:#e50303; }
+    .as-summary-card.blue .as-summary-label { color:#313eb2; }
+    .as-summary-detail { font-size:14px; color:#666; }
+    .as-filter-bar { display:flex; gap:12px; margin-bottom:20px; }
+    .as-filter-input { flex:1; max-width:706px; display:flex; align-items:center; gap:10px; padding:10px 16px; border:1px solid #e5e5e5; border-radius:10px; background:#fff; }
+    .as-filter-input input { border:none; background:transparent; outline:none; font-size:14px; width:100%; font-family:'Source Sans Pro',sans-serif; color:#000; }
+    .as-filter-input svg { width:18px; height:18px; color:#666; flex-shrink:0; }
+    .as-filter-select { display:flex; align-items:center; gap:8px; padding:10px 16px; border:1px solid #e5e5e5; border-radius:10px; background:#fff; font-size:14px; font-family:'Source Sans Pro',sans-serif; color:#000; cursor:pointer; min-width:163px; }
+    .as-filter-select svg { width:18px; height:18px; color:#666; flex-shrink:0; }
+    .as-doc-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+    .as-doc-card { background:#fff; border-radius:10px; padding:20px; }
+    .as-doc-status { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+    .as-doc-badge { padding:4px 10px; border-radius:20px; font-size:12px; font-weight:600; display:inline-flex; align-items:center; gap:6px; }
+    .as-doc-badge.verified { background:rgba(34,139,34,0.1); color:#228b22; }
+    .as-doc-badge.pending { background:rgba(243,157,28,0.1); color:#f39d1c; }
+    .as-doc-badge svg { width:14px; height:14px; }
+    .as-doc-name { font-size:14px; font-weight:600; color:#000; margin-bottom:12px; word-break:break-word; }
+    .as-doc-meta { display:flex; gap:16px; font-size:14px; color:#666; margin-bottom:16px; }
+    .as-doc-footer { display:flex; align-items:center; justify-content:space-between; padding-top:12px; border-top:1px solid #e5e5e5; }
+    .as-doc-uploader { display:flex; align-items:center; gap:10px; }
+    .as-uploader-avatar { width:35px; height:35px; border-radius:50%; background:#c4c4c4; overflow:hidden; flex-shrink:0; }
+    .as-uploader-name { font-size:14px; font-weight:600; color:#0f151f; }
+    .as-uploader-date { font-size:14px; color:#666; }
+    .as-doc-icon { width:30px; height:30px; border-radius:6px; background:#313eb2; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .as-doc-icon svg { width:16px; height:16px; color:#fff; }
+    .as-activity-list { display:flex; flex-direction:column; gap:16px; }
+    .as-activity-card { background:#fff; border-radius:14px; padding:20px; display:flex; gap:16px; }
+    .as-activity-icon { width:81px; height:72px; border-radius:11px; background:rgba(49,62,178,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .as-activity-icon svg { width:32px; height:32px; color:#313eb2; }
+    .as-activity-content { flex:1; }
+    .as-activity-meta { display:flex; gap:16px; margin-bottom:8px; }
+    .as-activity-user { display:flex; align-items:center; gap:6px; font-size:12px; color:#000; }
+    .as-activity-user svg { width:14px; height:14px; color:#666; }
+    .as-activity-time { display:flex; align-items:center; gap:6px; font-size:12px; color:#000; }
+    .as-activity-time svg { width:14px; height:14px; color:#666; }
+    .as-activity-title { font-size:23px; font-weight:600; color:#000; margin-bottom:4px; }
+    .as-activity-detail { font-size:20px; font-weight:300; color:#000; }
+    .as-findings-table { background:#fff; border-radius:10px; overflow:hidden; }
+    .as-fth { display:grid; grid-template-columns:1fr 100px 120px 100px 80px 100px; gap:16px; padding:16px 20px; background:#f5f5f5; font-weight:700; font-size:14px; color:#000; }
+    .as-ftr { display:grid; grid-template-columns:1fr 100px 120px 100px 80px 100px; gap:16px; padding:16px 20px; border-bottom:1px solid #e5e5e5; font-size:14px; align-items:center; }
+    .as-ftr:last-child { border-bottom:none; }
+    .as-finding-title { color:#000; }
+    .as-cat-badge { display:inline-block; padding:4px 12px; border-radius:20px; font-size:13px; background:rgba(49,62,178,0.1); color:#313eb2; }
+    .as-sev-badge { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:20px; font-size:13px; font-weight:600; }
+    .as-sev-badge svg { width:14px; height:14px; }
+    .as-sev-badge.high { background:rgba(229,3,3,0.1); color:#e50303; }
+    .as-sev-badge.medium { background:rgba(243,157,28,0.1); color:#f39d1c; }
+    .as-sev-badge.low { background:rgba(49,62,178,0.1); color:#313eb2; }
+    .as-stat-badge { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:20px; font-size:13px; font-weight:600; }
+    .as-stat-badge svg { width:14px; height:14px; }
+    .as-stat-badge.open { background:rgba(243,157,28,0.1); color:#f39d1c; }
+    .as-stat-badge.in-progress { background:rgba(49,62,178,0.1); color:#313eb2; }
+    .as-stat-badge.resolved { background:rgba(34,139,34,0.1); color:#228b22; }
+    .as-tabs { display:flex; gap:4px; margin-bottom:20px; background:#dddcdc; padding:4px; border-radius:8px; width:fit-content; }
+    .as-tab { padding:10px 20px; font-size:14px; font-weight:600; color:#000; cursor:pointer; border-radius:6px; }
+    .as-tab.active { background:#fff; color:#000; box-shadow:0 1px 3px rgba(0,0,0,0.1); }
+
+    .flex-sb { display:flex; align-items:center; justify-content:space-between; }
+    .flex-g8 { display:flex; align-items:center; gap:8px; }
+    .flex-g12 { display:flex; align-items:center; gap:12px; }
+    .mb10 { margin-bottom:10px; }
+    .mt16 { margin-top:16px; }
+    .btn-outline { border:1px solid #e5e5e5; background:#fff; color:#000; max-width:none; flex:none; padding:0 16px; height:36px; border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; font-family:'Source Sans Pro',sans-serif; font-size:14.67px; }
+    .btn-outline:hover { background:#f5f5f5; }
+    .btn-solid { max-width:none; flex:none; padding:0 16px; height:36px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; }
+    .summary-stat { flex:1; background:#fff; border-radius:10px; padding:20px; }
+    .stat-label { font-size:14.67px; color:#000; }
+    .stat-value { font-size:33.79px; font-weight:700; margin-top:4px; }
+    .stat-sub { font-size:14.67px; margin-top:12px; }
+
+    .pr-table { width:100%; border-collapse:collapse; }
+    .pr-table th { padding:14px 13px; text-align:left; font-size:14px; font-weight:700; background:#f5f5f5; white-space:nowrap; }
+    .pr-table td { padding:14px 13px; font-size:14px; border-bottom:1px solid #e5e5e5; }
+    .pr-table-wrap { background:#fff; border-radius:10px; overflow:hidden; }
+    .tc-section-title { font-size:16px; font-weight:700; color:#000; margin:16px 0 12px; }
+    .tc-toolbar { display:flex; align-items:center; gap:12px; margin:16px 0 12px; }
+    .tc-stat-green { background:rgba(34,139,34,0.12); color:#228b22; display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:10px; font-size:14.67px; }
+    .tc-stat-amber { background:rgba(243,157,28,0.12); color:#f39d1c; display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:10px; font-size:14.67px; }
+    .tc-stat-red { background:rgba(229,3,3,0.12); color:#e50303; display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:10px; font-size:14.67px; }
+    .tc-stat-blue { background:rgba(49,62,178,0.12); color:#313eb2; display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:10px; font-size:14.67px; }
+
+    @media(max-width:1199px){
+      .kpi-row{grid-template-columns:repeat(2,1fr)}
+      .charts-row{grid-template-columns:1fr}
+      .bottom-row{grid-template-columns:1fr}
+      .pr-cards{flex-wrap:wrap}
+      .pr-charts{flex-direction:column}
+      .bt-cards{flex-wrap:wrap}
+      .bt-charts{flex-direction:column}
+      .as-compliance-grid{grid-template-columns:repeat(2,1fr)}
+      .as-summary-grid{grid-template-columns:repeat(2,1fr)}
+      .as-doc-grid{grid-template-columns:repeat(2,1fr)}
+    }
+    @media(max-width:991px){
+      body{overflow-x:hidden}
+      .sidebar{width:70px}
+      .sidebar-logo{width:50px;height:50px;margin:12px auto}
+      .nav-items{padding:20px 0 0;align-items:center}
+      .nav-item{justify-content:center;gap:0;padding:0;width:60px;margin:0 auto}
+      .nav-item span{display:none}
+      .nav-active-bg{left:5px;width:60px}
+      .header{padding:0 20px}
+      .content{padding:20px}
+      .action-bar{gap:12px;flex-wrap:wrap}
+      .action-btn{max-width:160px}
+      .pr-alerts{flex-direction:column}
+      .bt-alerts{flex-direction:column}
+      .as-metrics{flex-wrap:wrap}
+      .pr-table-wrap{overflow-x:auto}
+      .fin-table-wrap{overflow-x:auto}
+      .bt-table-wrap{overflow-x:auto}
+      .as-findings-table{overflow-x:auto}
+      .as-doc-grid{grid-template-columns:repeat(2,1fr)}
+      .bt-table-search input{width:120px}
+      .fin-toolbar{flex-wrap:wrap}
+      .pr-toolbar{flex-wrap:wrap}
+      .as-filter-bar{flex-wrap:wrap}
+      #finSummaryCards,#finAdvancesCards{flex-wrap:wrap}
+      #capexCards{flex-wrap:wrap}
+      .alerts-grid .alert-card{min-width:auto}
+      .bt-header-row{flex-wrap:wrap;gap:12px}
+    }
+    @media(max-width:767px){
+      .sidebar{width:0;overflow:hidden;padding:0}
+      .sidebar-logo,.nav-items,.nav-active-bg{display:none}
+      .header{flex-wrap:wrap;height:auto;padding:12px 16px;gap:8px}
+      .header-title h1{font-size:22px}
+      .header-title span{font-size:14px}
+      .header-right{width:100%;justify-content:flex-end}
+      .content{padding:16px}
+      .kpi-row{grid-template-columns:1fr}
+      .kpi-card{height:auto;min-height:150px}
+      .charts-row{gap:20px}
+      .bottom-row{gap:20px}
+      .action-bar{flex-direction:column;gap:8px}
+      .action-btn{max-width:none;width:100%}
+      .pr-cards{flex-direction:column}
+      .bt-cards{flex-direction:column}
+      .bt-header-row{flex-direction:column;align-items:stretch}
+      .as-metrics{flex-direction:column}
+      .as-readiness-main{flex-direction:column;align-items:stretch;text-align:center}
+      .as-gauge{margin:0 auto}
+      .as-compliance-grid{grid-template-columns:1fr}
+      .as-summary-grid{grid-template-columns:repeat(2,1fr)}
+      .as-doc-grid{grid-template-columns:1fr}
+      .as-activity-card{flex-direction:column}
+      .as-fth{grid-template-columns:1fr 80px 90px 80px 60px 80px;font-size:12px;gap:8px;padding:12px}
+      .as-ftr{grid-template-columns:1fr 80px 90px 80px 60px 80px;font-size:12px;gap:8px;padding:12px}
+      .fin-table th,.fin-table td{font-size:12px;padding:8px 6px}
+      .pr-table th,.pr-table td{font-size:12px;padding:8px 6px}
+      .bt-dept-table td{font-size:12px;padding:8px 6px}
+      .bt-dept-label{font-size:12px}
+      .chart-body-wrap{margin-left:40px}
+      .chart-y-axis{left:-40px;font-size:10px}
+      .search-bar{width:100px}
+      .user-name{font-size:14px}
+      .user-avatar{width:36px;height:36px}
+      .pr-chart-panel{padding:16px}
+      .bt-chart-panel[style*="520px"]{flex:1!important}
+      #tc-compliance>div[style*="grid"]{grid-template-columns:1fr!important}
+    }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo"></div>
+  <div class="nav-active-bg" id="navBg"></div>
+  <nav class="nav-items" id="navItems">
+    <div class="nav-item active" data-page="dashboard">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M10 3H3v7h7V3zM21 3h-7v7h7V3zM21 14h-7v7h7v-7zM10 14H3v7h7v-7z" fill="currentColor"/></svg>
+      <span>Dashboard</span>
+    </div>
+    <div class="nav-item" data-page="financial-records">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg>
+      <span>Financial Records</span>
+    </div>
+    <div class="nav-item" data-page="expenses-advances">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/><path d="M12 6v6l4 2" stroke-linecap="round"/></svg>
+      <span>Expenses &amp; Advances</span>
+    </div>
+    <div class="nav-item" data-page="capex">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><path d="M3 3h18v18H3z"/><path d="M3 9h18"/><path d="M9 3v18"/></svg>
+      <span>CAPEX</span>
+    </div>
+    <div class="nav-item" data-page="payables-receivables">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><path d="M7 16l-4-4 4-4M17 8l4 4-4 4M14 3l-4 18" stroke-linecap="round"/></svg>
+      <span>Payable &amp; Receivables</span>
+    </div>
+    <div class="nav-item" data-page="budget-tracker">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/><path d="M12 3a9 9 0 11-3 17.3"/></svg>
+      <span>Budget Tracker</span>
+    </div>
+    <div class="nav-item" data-page="tax-compliance">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12l2 2 4-4"/></svg>
+      <span>Tax &amp; Compliance</span>
+    </div>
+    <div class="nav-item" data-page="audit-support">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+      <span>Audit Support</span>
+    </div>
+  </nav>
+</aside>
+
+<div class="main">
+  <header class="header">
+    <div class="header-title" id="headerTitle">
+      <h1>Dashboard</h1>
+      <span>Company Account Unit</span>
+    </div>
+    <div class="header-right">
+      <div class="search-bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c7c8d" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" placeholder="Search or type" value="Search or type">
+      </div>
+      <div class="notification-wrap">
+        <svg width="30" height="32" viewBox="0 0 24 24" fill="none"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="#0f151f" stroke-width="1.5"/><path d="M13.73 21a2 2 0 01-3.46 0" stroke="#0f151f" stroke-width="1.5"/></svg>
+        <div class="notification-badge">4</div>
+      </div>
+      <div class="user-info">
+        <div class="user-avatar"></div>
+        <div class="user-name">
+          Planning Manager
+          <small>Operational Team</small>
+        </div>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0f151f" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </div>
+  </header>
+  <div class="content">
+
+    <div id="page-dashboard" class="page active">
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon" style="background:rgba(0,180,84,0.4)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#00b454" stroke-width="1.5"><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <div class="kpi-badge up"><svg viewBox="0 0 24 24" fill="none" stroke="#00b454" stroke-width="2"><path d="M18 15l-6-6-6 6"/></svg> + 5 %</div>
+          </div>
+          <div class="kpi-value">87%<br><span class="kpi-sub">Petty Cash Liquidation</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon" style="background:rgba(243,157,28,0.4)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#f39d1c" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <div class="kpi-badge down"><svg viewBox="0 0 24 24" fill="none" stroke="#e50303" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg> - 8 %</div>
+          </div>
+          <div class="kpi-value">$2.4M<br><span class="kpi-sub">12 Items</span><span class="kpi-sub">Outstanding Advances</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon" style="background:rgba(0,180,84,0.4)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#00b454" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+            </div>
+            <div class="kpi-badge up"><svg viewBox="0 0 24 24" fill="none" stroke="#00b454" stroke-width="2"><path d="M18 15l-6-6-6 6"/></svg> + 2 days</div>
+          </div>
+          <div class="kpi-value">28<br><span class="kpi-sub">Days</span><span class="kpi-sub">Days Payable Outstanding</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon" style="background:rgba(243,157,28,0.4)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#f39d1c" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div class="kpi-badge down"><svg viewBox="0 0 24 24" fill="none" stroke="#e50303" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg> - 3 days</div>
+          </div>
+          <div class="kpi-value">35<br><span class="kpi-sub">Days</span><span class="kpi-sub">Days Payable Outstanding</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon" style="background:rgba(0,180,84,0.4)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#00b454" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            </div>
+            <div class="kpi-badge up"><svg viewBox="0 0 24 24" fill="none" stroke="#00b454" stroke-width="2"><path d="M18 15l-6-6-6 6"/></svg> On track</div>
+          </div>
+          <div class="kpi-value">72%<br><span class="kpi-sub">YTD</span><span class="kpi-sub">Budget Utilization</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon" style="background:rgba(0,180,84,0.4)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#00b454" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+            </div>
+            <div class="kpi-badge up"><svg viewBox="0 0 24 24" fill="none" stroke="#00b454" stroke-width="2"><path d="M18 15l-6-6-6 6"/></svg> + 12 %</div>
+          </div>
+          <div class="kpi-value">65%<br><span class="kpi-sub">CAPEX Implementation</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon" style="background:rgba(0,180,84,0.4)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#00b454" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+            </div>
+            <div class="kpi-badge up">Perfect</div>
+          </div>
+          <div class="kpi-value">100%<br><span class="kpi-sub">Tax Filing Timeliness</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon" style="background:rgba(0,180,84,0.4)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#00b454" stroke-width="1.5"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            </div>
+            <div class="kpi-badge up"><svg viewBox="0 0 24 24" fill="none" stroke="#00b454" stroke-width="2"><path d="M18 15l-6-6-6 6"/></svg> + 0.3 %</div>
+          </div>
+          <div class="kpi-value">8.4<br><span class="kpi-sub">/10</span><span class="kpi-sub">Financial Health Index</span></div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="action-btn green"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Log Petty Cash</button>
+        <button class="action-btn blue"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/><path d="M12 6v6l4 2"/></svg> Request Advance</button>
+        <button class="action-btn green"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 3h18v18H3z"/><path d="M3 9h18"/><path d="M9 3v18"/></svg> Submit CAPEX</button>
+        <button class="action-btn blue"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg> Record Invoice</button>
+        <button class="action-btn green"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Upload Budget</button>
+        <button class="action-btn gray"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Generate Report</button>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-title">Budget vs Actual<br>By Department (&#8358; Millions)</div>
+          <div class="chart-body-wrap">
+            <div class="chart-y-axis"><span>&#8358;10M</span><span>&#8358;7.5M</span><span>&#8358;5M</span><span>&#8358;2.5M</span><span>&#8358;0M</span></div>
+            <div class="bar-chart">
+              <div class="bar-col"><div class="bar-group"><div class="bar green" style="height:153px"></div><div class="bar blue" style="height:128px"></div></div><div class="chart-x-label">HR</div></div>
+              <div class="bar-col"><div class="bar-group"><div class="bar green" style="height:222px"></div><div class="bar blue" style="height:266px"></div></div><div class="chart-x-label">IT</div></div>
+              <div class="bar-col"><div class="bar-group"><div class="bar green" style="height:192px"></div><div class="bar blue" style="height:178px"></div></div><div class="chart-x-label">Sales</div></div>
+              <div class="bar-col"><div class="bar-group"><div class="bar green" style="height:210px"></div><div class="bar blue" style="height:200px"></div></div><div class="chart-x-label">Ops</div></div>
+              <div class="bar-col"><div class="bar-group"><div class="bar green" style="height:75px"></div><div class="bar blue" style="height:84px"></div></div><div class="chart-x-label">Finance</div></div>
+              <div class="bar-col"><div class="bar-group"><div class="bar green" style="height:122px"></div><div class="bar blue" style="height:112px"></div></div><div class="chart-x-label">Marketing</div></div>
+            </div>
+          </div>
+          <div class="chart-legend"><div class="legend-item"><div class="legend-swatch" style="background:#228b22"></div> Budget</div><div class="legend-item"><div class="legend-swatch" style="background:#313eb2"></div> Actual</div></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Payables vs Receivables<br>Aging Analysis</div>
+          <div class="chart-body-wrap">
+            <div class="chart-y-axis"><span>&#8358;8M</span><span>&#8358;6M</span><span>&#8358;4M</span><span>&#8358;2M</span><span>&#8358;0M</span></div>
+            <div class="bar-chart">
+              <div class="bar-col"><div class="bar-group"><div class="bar red" style="height:153px"></div><div class="bar green-bright" style="height:128px"></div></div><div class="chart-x-label">0-30 days</div></div>
+              <div class="bar-col"><div class="bar-group"><div class="bar red" style="height:222px"></div><div class="bar green-bright" style="height:266px"></div></div><div class="chart-x-label">31-60 days</div></div>
+              <div class="bar-col"><div class="bar-group"><div class="bar red" style="height:210px"></div><div class="bar green-bright" style="height:200px"></div></div><div class="chart-x-label">61-90 days</div></div>
+              <div class="bar-col"><div class="bar-group"><div class="bar red" style="height:122px"></div><div class="bar green-bright" style="height:112px"></div></div><div class="chart-x-label">&gt;90 days</div></div>
+            </div>
+          </div>
+          <div class="chart-legend"><div class="legend-item"><div class="legend-swatch" style="background:#e50303"></div> Payables</div><div class="legend-item"><div class="legend-swatch" style="background:#00b454"></div> Receivables</div></div>
+        </div>
+      </div>
+
+      <div class="bottom-row">
+        <div class="chart-card">
+          <div class="chart-title">Expense Trend<br>Petty Cash vs Cash Advances (6 months)</div>
+          <svg style="width:100%;height:280px;display:block" viewBox="0 0 566 310" preserveAspectRatio="xMidYMid meet">
+            <text x="0" y="25" font-size="12.24px" font-weight="300" fill="#000">&#8358;1000K</text>
+            <text x="0" y="95" font-size="12.24px" font-weight="300" fill="#000">&#8358;750K</text>
+            <text x="0" y="165" font-size="12.24px" font-weight="300" fill="#000">&#8358;500K</text>
+            <text x="0" y="235" font-size="12.24px" font-weight="300" fill="#000">&#8358;250K</text>
+            <text x="0" y="280" font-size="12.24px" font-weight="300" fill="#000">&#8358;0M</text>
+            <line x1="60" y1="20" x2="550" y2="20" stroke="#eee" stroke-dasharray="4"/>
+            <line x1="60" y1="90" x2="550" y2="90" stroke="#eee" stroke-dasharray="4"/>
+            <line x1="60" y1="160" x2="550" y2="160" stroke="#eee" stroke-dasharray="4"/>
+            <line x1="60" y1="230" x2="550" y2="230" stroke="#eee" stroke-dasharray="4"/>
+            <line x1="60" y1="278" x2="550" y2="278" stroke="#eee"/>
+            <polyline points="130,230 205,190 280,165 355,100 430,130 505,55" fill="none" stroke="#228b22" stroke-width="3"/>
+            <polyline points="130,240 205,210 280,175 355,125 430,105 505,85" fill="none" stroke="#313eb2" stroke-width="3" stroke-dasharray="6,3"/>
+            <text x="130" y="295" font-size="12.24px" font-family="Inter,sans-serif" text-anchor="middle">Jan</text>
+            <text x="205" y="295" font-size="12.24px" font-family="Inter,sans-serif" text-anchor="middle">Feb</text>
+            <text x="280" y="295" font-size="12.24px" font-family="Inter,sans-serif" text-anchor="middle">Mar</text>
+            <text x="355" y="295" font-size="12.24px" font-family="Inter,sans-serif" text-anchor="middle">Apr</text>
+            <text x="430" y="295" font-size="12.24px" font-family="Inter,sans-serif" text-anchor="middle">May</text>
+            <text x="505" y="295" font-size="12.24px" font-family="Inter,sans-serif" text-anchor="middle">June</text>
+            <rect x="300" y="80" width="130" height="60" rx="10" fill="#fff" stroke="#ddd" stroke-width="1"/>
+            <text x="310" y="100" font-size="11px" fill="#000">Apr</text>
+            <text x="310" y="118" font-size="11px" fill="#228b22">Petty Cash: &#8358;490M</text>
+            <text x="310" y="134" font-size="11px" fill="#313eb2">Cash Advances: &#8358;510M</text>
+          </svg>
+          <div class="chart-legend"><div class="legend-item"><div class="legend-swatch" style="background:#228b22"></div> Petty Cash</div><div class="legend-item"><div class="legend-swatch" style="background:#313eb2"></div> Cash Advances</div></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Compliance Status<br>Overall completion rate</div>
+          <div class="donut-section">
+            <svg width="260" height="260" viewBox="0 0 260 260">
+              <circle cx="130" cy="130" r="100" fill="none" stroke="#f39d1c" stroke-width="38"/>
+              <circle cx="130" cy="130" r="100" fill="none" stroke="#00b454" stroke-width="38" stroke-dasharray="534 94" stroke-linecap="butt" transform="rotate(-90,130,130)"/>
+              <circle cx="130" cy="130" r="78" fill="#fff"/>
+              <text x="130" y="137" text-anchor="middle" font-size="18px" font-weight="700" fill="#000" font-family="Source Sans Pro,sans-serif">Pending 15</text>
+            </svg>
+            <div class="donut-value">85%<br>Compliance Rate</div>
+            <div class="donut-legend"><div class="legend-item"><div class="legend-swatch" style="background:#228b22"></div> Completed</div><div class="legend-item"><div class="legend-swatch" style="background:#f39d1c"></div> Pending</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="priority-alerts">
+        <div class="priority-header">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5"><path d="M12 7v6M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+          <span>Priority Alerts</span>
+        </div>
+        <div class="alerts-grid">
+          <div class="alert-card red"><div class="alert-dot"></div><div>3 overdue advances &gt;30 days (&#8358;450K)<br><span class="alert-tag">Expenses</span></div></div>
+          <div class="alert-card amber"><div class="alert-dot"></div><div>Budget overspend in IT Department (+12%)<br><span class="alert-tag">Budget</span></div></div>
+          <div class="alert-card red"><div class="alert-dot"></div><div>VAT filing due in 2 days<br><span class="alert-tag">Tax</span></div></div>
+          <div class="alert-card amber"><div class="alert-dot"></div><div>High DSO &mdash; ABC Customer (67 days)<br><span class="alert-tag">Receivables</span></div></div>
+          <div class="alert-card green"><div class="alert-dot"></div><div>100% petty cash liquidated this week<br><span class="alert-tag">Expenses</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="page-financial-records" class="page">
+      <div class="fin-header-text">Manage cash book, petty cash, and cash advances</div>
+      <div class="flex-sb mb10">
+        <div class="fin-tabs" id="finTabs">
+          <div class="fin-tab active" data-filter="cash-book">Cash Book</div>
+          <div class="fin-tab" data-filter="petty-cash">Petty Cash</div>
+          <div class="fin-tab" data-filter="cash-advances">Cash Advances</div>
+        </div>
+        <div class="flex-g8">
+          <button class="action-btn btn-outline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Export
+          </button>
+          <button class="action-btn green btn-solid">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> New Entry
+          </button>
+        </div>
+      </div>
+      <div class="fin-toolbar">
+        <div class="fin-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search Transactions....">
+        </div>
+        <div class="fin-tool-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
+          Filter
+        </div>
+        <div class="fin-tool-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Date Range
+        </div>
+      </div>
+      <div class="fin-balance-card" id="finBalance">
+        <div>
+          <div class="fin-balance-label">Current Balance</div>
+          <div class="fin-balance-amount">&#8358;3,227,500.00</div>
+        </div>
+        <div class="fin-balance-right">
+          <div class="fin-balance-label">Last Reconciled</div>
+          <div id="finLastReconciled" style="font-size:14.67px">Jan 13, 2024</div>
+        </div>
+      </div>
+      <div id="finSummaryCards" style="display:none;gap:16px;margin-top:16px">
+        <div class="summary-stat">
+          <div class="stat-label">Total Imprest</div>
+          <div style="font-size:33.79px;font-weight:700;color:#000" id="sumTotalImprest">&#8358;500,000</div>
+        </div>
+        <div class="summary-stat">
+          <div class="stat-label">Spent This Month</div>
+          <div style="font-size:33.79px;font-weight:700;color:#228b22" id="sumSpent">&#8358;94,500</div>
+        </div>
+        <div class="summary-stat">
+          <div class="stat-label">Remaining Balance</div>
+          <div style="font-size:33.79px;font-weight:700;color:#313eb2" id="sumRemaining">&#8358;405,500</div>
+        </div>
+      </div>
+      <div id="finAdvancesCards" style="display:none;gap:16px;margin-top:16px">
+        <div class="summary-stat">
+          <div class="stat-label">Total Outstanding</div>
+          <div style="font-size:33.79px;font-weight:700;color:#000" id="advTotalOutstanding">&#8358;2,450,000</div>
+        </div>
+        <div class="summary-stat">
+          <div class="stat-label">Pending Approval</div>
+          <div style="font-size:33.79px;font-weight:700;color:#fd4f00" id="advPendingApproval">3</div>
+        </div>
+        <div class="summary-stat">
+          <div class="stat-label">Overdue</div>
+          <div style="font-size:33.79px;font-weight:700;color:#e50303" id="advOverdue">1</div>
+        </div>
+        <div class="summary-stat">
+          <div class="stat-label">Liquidated This Month</div>
+          <div style="font-size:33.79px;font-weight:700;color:#228b22" id="advLiquidated">87%</div>
+        </div>
+      </div>
+      <div class="fin-table-wrap">
+        <table class="fin-table">
+          <thead>
+            <tr id="finTableHead"><th>Date</th><th>Description</th><th>Account Code</th><th>Debit</th><th>Credit</th><th>Balance</th><th>Status</th><th>Receipt</th></tr>
+          </thead>
+          <tbody id="finTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="page-capex" class="page">
+      <div class="fin-header-text">Capital expenditure proposals and tracking</div>
+      <div class="flex-sb mb10">
+        <div></div>
+        <div class="flex-g8">
+          <button class="action-btn btn-outline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Export
+          </button>
+          <button class="action-btn green btn-solid" id="capexNewProposalBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> New Proposal
+          </button>
+        </div>
+      </div>
+      <div id="capexCards" style="display:flex;gap:16px;margin-top:0">
+        <div class="summary-stat">
+          <div class="stat-label">Total CAPEX YTD</div>
+          <div style="font-size:33.79px;font-weight:700;color:#000;margin-top:4px">&#8358;45.2M</div>
+          <div style="font-size:14.67px;color:#228b22;margin-top:12px">+12% vs last year</div>
+        </div>
+        <div class="summary-stat">
+          <div class="stat-label">Pending Approval</div>
+          <div style="font-size:33.79px;font-weight:700;color:#fd4f00;margin-top:4px">&#8358;12.5M</div>
+          <div style="font-size:14.67px;color:#000;margin-top:12px">3 proposals</div>
+        </div>
+        <div class="summary-stat">
+          <div class="stat-label">Approved (Pending Impl.)</div>
+          <div style="font-size:33.79px;font-weight:700;color:#228b22;margin-top:4px">&#8358;8.2M</div>
+          <div style="font-size:14.67px;color:#000;margin-top:12px">2 proposals</div>
+        </div>
+        <div class="summary-stat">
+          <div class="stat-label">Implementation Rate</div>
+          <div style="font-size:33.79px;font-weight:700;color:#313eb2;margin-top:4px">78%</div>
+          <div style="font-size:14.67px;color:#228b22;margin-top:12px">On track</div>
+        </div>
+      </div>
+      <div class="fin-toolbar">
+        <div class="fin-search" style="flex:1;max-width:732px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search proposal....">
+        </div>
+        <div class="fin-tool-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
+          Filter
+        </div>
+        <div class="fin-tool-btn" id="capexStatusBtn" style="width:139px;position:relative">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          Status
+          <div id="capexStatusDropdown" class="capex-dropdown" style="display:none">
+            <div class="capex-dropdown-item" data-value="Approved">Approved</div>
+            <div class="capex-dropdown-item" data-value="Under Review">Under Review</div>
+            <div class="capex-dropdown-item" data-value="Submitted">Submitted</div>
+            <div class="capex-dropdown-item" data-value="Implemented">Implemented</div>
+            <div class="capex-dropdown-item" data-value="Rejected">Rejected</div>
+          </div>
+        </div>
+        <div class="fin-tool-btn" id="capexDeptBtn" style="width:146px;position:relative">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Department
+          <div id="capexDeptDropdown" class="capex-dropdown" style="display:none">
+            <div class="capex-dropdown-item" data-value="IT">IT</div>
+            <div class="capex-dropdown-item" data-value="HR">HR</div>
+            <div class="capex-dropdown-item" data-value="Operations">Operations</div>
+            <div class="capex-dropdown-item" data-value="Sales">Sales</div>
+            <div class="capex-dropdown-item" data-value="Operations">Operations</div>
+          </div>
+        </div>
+      </div>
+      <div class="fin-table-wrap" style="margin-top:16px">
+        <table class="fin-table" id="capexTable">
+          <thead>
+            <tr><th>Proposal ID</th><th>Description</th><th>Department</th><th>Amount</th><th>Status</th><th>Progress</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>CPX001</td><td>HP Laptops (10 units)</td><td>IT</td><td>&#8358;3,500,000</td><td><span class="fin-status" style="background:#228b2220;color:#228b22">Approved</span></td><td><div style="display:flex;align-items:center;gap:6px"><div style="width:50px;height:7px;background:#d9d9d9;border-radius:10px"><div style="width:100%;height:7px;background:#00b454;border-radius:10px"></div></div><span>100%</span></div></td></tr>
+            <tr><td>CPX002</td><td>Office Furniture - Executive</td><td>HR</td><td>&#8358;1,250,000</td><td><span class="fin-status" style="background:#f39d1c20;color:#f39d1c">Under Review</span></td><td><div style="display:flex;align-items:center;gap:6px"><div style="width:50px;height:7px;background:#d9d9d9;border-radius:10px"><div style="width:0%;height:7px;background:#00b454;border-radius:10px"></div></div><span>0%</span></div></td></tr>
+            <tr><td>CPX003</td><td>Generator 50KVA</td><td>Operations</td><td>&#8358;8,500,000</td><td><span class="fin-status" style="background:#313eb220;color:#313eb2">Submitted</span></td><td><div style="display:flex;align-items:center;gap:6px"><div style="width:50px;height:7px;background:#d9d9d9;border-radius:10px"><div style="width:0%;height:7px;background:#00b454;border-radius:10px"></div></div><span>0%</span></div></td></tr>
+            <tr><td>CPX004</td><td>CRM Software License</td><td>Sales</td><td>&#8358;2,400,000</td><td><span class="fin-status" style="background:#fd4f0020;color:#fd4f00">Implemented</span></td><td><div style="display:flex;align-items:center;gap:6px"><div style="width:50px;height:7px;background:#d9d9d9;border-radius:10px"><div style="width:100%;height:7px;background:#00b454;border-radius:10px"></div></div><span>100%</span></div></td></tr>
+            <tr><td>CPX005</td><td>Air Conditioning Units</td><td>Operations</td><td>&#8358;1,800,000</td><td><span class="fin-status" style="background:#e5030320;color:#e50303">Rejected</span></td><td><div style="display:flex;align-items:center;gap:6px"><div style="width:50px;height:7px;background:#d9d9d9;border-radius:10px"><div style="width:0%;height:7px;background:#00b454;border-radius:10px"></div></div><span>0%</span></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="page-payables-receivables" class="page">
+      <div class="fin-header-text">Working capital management and aging analysis</div>
+      <div class="flex-sb mb10">
+        <div class="pr-tabs">
+          <div class="pr-tab active" data-ptab="overview">Overview</div>
+          <div class="pr-tab" data-ptab="payables">Payables</div>
+          <div class="pr-tab" data-ptab="receivables">Receivables</div>
+        </div>
+        <div class="flex-g8">
+          <button class="action-btn btn-outline"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Export</button>
+          <button class="action-btn green btn-solid" id="recordInvoiceBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Record Invoice</button>
+        </div>
+      </div>
+      <div class="pr-cards">
+        <div class="pr-card orange">
+          <svg class="pr-card-icon" viewBox="0 0 24 24" fill="#fff"><path d="M3 17h18M3 7h18M7 17v-2M12 17v-2M17 17v-2M7 7v2M12 7v2M17 7v2"/></svg>
+          <div class="pr-card-label">Total Payables</div>
+          <div class="pr-card-value">&#8358;12.5M</div>
+          <div class="pr-card-sub">DPO: 28 days</div>
+        </div>
+        <div class="pr-card green">
+          <svg class="pr-card-icon" viewBox="0 0 24 24" fill="#fff"><path d="M3 17h18M3 7h18M7 17v-2M12 17v-2M17 17v-2M7 7v2M12 7v2M17 7v2" transform="rotate(180,12,12)"/></svg>
+          <div class="pr-card-label">Total Receivables</div>
+          <div class="pr-card-value">&#8358;18.2M</div>
+          <div class="pr-card-sub">DSO: 35 days</div>
+        </div>
+        <div class="pr-card purple">
+          <svg class="pr-card-icon" viewBox="0 0 24 24" fill="#fff"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+          <div class="pr-card-label">Net Working Capital</div>
+          <div class="pr-card-value">&#8358;5.7M</div>
+          <div class="pr-card-sub">Positive position</div>
+        </div>
+        <div class="pr-card yellow">
+          <svg class="pr-card-icon" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+          <div class="pr-card-label">Current Ratio</div>
+          <div class="pr-card-value">1.46</div>
+          <div class="pr-card-sub">Healthy liquidity</div>
+        </div>
+      </div>
+
+      <div id="pr-overview">
+        <div class="pr-charts">
+          <div class="pr-chart-panel">
+            <div class="pr-chart-title">Aging Analysis</div>
+            <div class="pr-chart-body">
+              <div class="pr-bar-chart">
+                <div class="pr-bar-y"><span>&#8358;8M</span><span>&#8358;6M</span><span>&#8358;4M</span><span>&#8358;2M</span><span>&#8358;0M</span></div>
+                <div class="pr-bars">
+                  <div class="pr-bar-group"><div class="pr-bar-label">0-30 days</div><div class="pr-bar-track"><div class="pr-bar red" style="height:40%"></div><div class="pr-bar green" style="height:35%"></div></div></div>
+                  <div class="pr-bar-group"><div class="pr-bar-label">31-60 days</div><div class="pr-bar-track"><div class="pr-bar red" style="height:60%"></div><div class="pr-bar green" style="height:70%"></div></div></div>
+                  <div class="pr-bar-group"><div class="pr-bar-label">61-90 days</div><div class="pr-bar-track"><div class="pr-bar red" style="height:55%"></div><div class="pr-bar green" style="height:52%"></div></div></div>
+                  <div class="pr-bar-group"><div class="pr-bar-label">&gt;90 days</div><div class="pr-bar-track"><div class="pr-bar red" style="height:30%"></div><div class="pr-bar green" style="height:28%"></div></div></div>
+                </div>
+              </div>
+              <div class="pr-chart-legend"><span class="pr-legend-dot red"></span>Payables <span class="pr-legend-dot green" style="margin-left:16px"></span>Receivables</div>
+            </div>
+          </div>
+          <div class="pr-chart-panel">
+            <div class="pr-chart-title">Receivable Distribution</div>
+            <div class="pr-chart-body" style="align-items:center">
+              <div class="pr-donut">
+                <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#00b454" stroke-width="10" stroke-dasharray="100 360" stroke-dashoffset="0"/><circle cx="50" cy="50" r="40" fill="none" stroke="#228b22" stroke-width="10" stroke-dasharray="70 360" stroke-dashoffset="-100" transform="rotate(-90,50,50)"/><circle cx="50" cy="50" r="40" fill="none" stroke="#f39d1c" stroke-width="10" stroke-dasharray="50 360" stroke-dashoffset="-170" transform="rotate(-90,50,50)"/><circle cx="50" cy="50" r="40" fill="none" stroke="#e50303" stroke-width="10" stroke-dasharray="40 360" stroke-dashoffset="-220" transform="rotate(-90,50,50)"/></svg>
+                <div class="pr-donut-center">37%</div>
+              </div>
+              <div class="pr-donut-labels"><span><span class="pr-dot" style="background:#00b454"></span>Current (0-30)</span><span><span class="pr-dot" style="background:#228b22"></span>31-60 days</span><span><span class="pr-dot" style="background:#f39d1c"></span>61-90 days</span><span><span class="pr-dot" style="background:#e50303"></span>&gt;90 days</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="pr-alerts">
+          <div class="pr-alert-card red"><div class="pr-alert-icon"><svg viewBox="0 0 24 24" fill="#e50303"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg></div><div class="pr-alert-val">&#8358;2.0M</div><div class="pr-alert-title">Overdue Payables</div><div class="pr-alert-detail">3 invoices need attention</div></div>
+          <div class="pr-alert-card amber"><div class="pr-alert-icon"><svg viewBox="0 0 24 24" fill="#f39d1c"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><div class="pr-alert-val">&#8358;2.0M</div><div class="pr-alert-title">Overdue Payables</div><div class="pr-alert-detail">3 invoices need attention</div></div>
+          <div class="pr-alert-card green2"><div class="pr-alert-icon"><svg viewBox="0 0 24 24" fill="#228b22"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><div class="pr-alert-val">&#8358;2.0M</div><div class="pr-alert-title">Overdue Payables</div><div class="pr-alert-detail">3 invoices need attention</div></div>
+        </div>
+      </div>
+
+      <div id="pr-payables" style="display:none">
+        <div class="pr-toolbar">
+          <div class="pr-search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input class="pr-search-input" placeholder="Search vendor or invoice number..."></div>
+          <button class="pr-toolbar-btn" style="border:1px solid #e5e5e5;background:#fff;color:#000"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg> Filter</button>
+          <div style="position:relative">
+            <button class="pr-toolbar-btn" id="prStatusPayablesBtn" style="border:1px solid #e5e5e5;background:#fff;color:#000">Status <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" width="12" height="12"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div id="prStatusPayablesDropdown" class="pr-dd">
+              <div class="pr-dd-header">Status</div>
+              <div class="pr-dd-item" data-value="pending">pending</div>
+              <div class="pr-dd-item" data-value="approved">approved</div>
+              <div class="pr-dd-item" data-value="scheduled">scheduled</div>
+              <div class="pr-dd-item" data-value="overdue">overdue</div>
+            </div>
+          </div>
+        </div>
+        <div class="pr-table-wrap">
+          <table class="fin-table pr-invoice-table">
+            <thead><tr><th>Vendor</th><th>Invoice#</th><th>Due Date</th><th>Amount</th><th>Status</th><th>Aging</th></tr></thead>
+            <tbody>
+              <tr><td>ABC Supplies Ltd</td><td>INV-2024-001</td><td>2024-01-31</td><td>&#8358;3,500,000</td><td><span class="pr-badge" style="background:#228b2220;color:#228b22">pending</span></td><td>15 days</td></tr>
+              <tr><td>XYZ Technologies</td><td>INV-2024-015</td><td>2024-01-15</td><td>&#8358;1,250,000</td><td><span class="pr-badge" style="background:#f39d1c20;color:#f39d1c">approved</span></td><td>32 days</td></tr>
+              <tr><td>Global Logistics</td><td>INV-2024-022</td><td>2024-01-20</td><td>&#8358;8,500,000</td><td><span class="pr-badge" style="background:#313eb220;color:#313eb2">scheduled</span></td><td>27 days</td></tr>
+              <tr><td>Premium Services</td><td>INV-2023-189</td><td>2023-12-30</td><td>&#8358;2,400,000</td><td><span class="pr-badge" style="background:#e5030320;color:#e50303">overdue</span></td><td>47 days</td></tr>
+              <tr><td>Office Solutions</td><td>INV-2024-030</td><td>2024-02-10</td><td>&#8358;1,800,000</td><td><span class="pr-badge" style="background:#e5030320;color:#e50303">pending</span></td><td>6 days</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="pr-receivables" style="display:none">
+        <div class="pr-toolbar">
+          <div class="pr-search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input class="pr-search-input" placeholder="Search customer or invoice number...."></div>
+          <button class="pr-toolbar-btn" style="border:1px solid #e5e5e5;background:#fff;color:#000;width:42px;justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" width="18" height="18"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg></button>
+          <div style="position:relative">
+            <button class="pr-toolbar-btn" id="prStatusReceivablesBtn" style="border:1px solid #e5e5e5;background:#fff;color:#000">Status <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" width="12" height="12"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div id="prStatusReceivablesDropdown" class="pr-dd">
+              <div class="pr-dd-header">Status</div>
+              <div class="pr-dd-item" data-value="outstanding">outstanding</div>
+              <div class="pr-dd-item" data-value="overdue">overdue</div>
+              <div class="pr-dd-item" data-value="partial">partial</div>
+            </div>
+          </div>
+        </div>
+        <div class="pr-table-wrap">
+          <table class="fin-table pr-invoice-table">
+            <thead><tr><th>Vendor</th><th>Invoice#</th><th>Due Date</th><th>Amount</th><th>Status</th><th>Aging</th></tr></thead>
+            <tbody>
+              <tr><td>Mega Corp International</td><td>INV-2024-001</td><td>2024-01-31</td><td>&#8358;3,500,000</td><td><span class="pr-badge" style="background:#f39d1c20;color:#f39d1c">outstanding</span></td><td>15 days</td></tr>
+              <tr><td>TechStart Nigeria</td><td>INV-2024-015</td><td>2024-01-15</td><td>&#8358;1,250,000</td><td><span class="pr-badge" style="background:#e5030320;color:#e50303">overdue</span></td><td>32 days</td></tr>
+              <tr><td>BuildRight Construction</td><td>INV-2024-022</td><td>2024-01-20</td><td>&#8358;8,500,000</td><td><span class="pr-badge" style="background:#f39d1c20;color:#f39d1c">outstanding</span></td><td>27 days</td></tr>
+              <tr><td>GreenEnergy Solutions</td><td>INV-2023-189</td><td>2023-12-30</td><td>&#8358;2,400,000</td><td><span class="pr-badge" style="background:#313eb220;color:#313eb2">partial</span></td><td>47 days</td></tr>
+              <tr><td>FastTrack Logistics</td><td>INV-2024-030</td><td>2024-02-10</td><td>&#8358;1,800,000</td><td><span class="pr-badge" style="background:#f39d1c20;color:#f39d1c">outstanding</span></td><td>6 days</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="page-budget-tracker" class="page">
+      <div class="bt-header-row">
+        <div class="bt-subtitle">Budget Tracker<small>Real-time budget monitoring and variance analysis</small></div>
+        <div style="display:flex;gap:8px;flex-shrink:0">
+          <button class="action-btn btn-outline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" width="20" height="20"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export Report
+          </button>
+          <button class="action-btn green btn-solid">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" width="20" height="20"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Upload Budget
+          </button>
+        </div>
+      </div>
+
+      <div class="bt-body" style="padding-top:24px">
+        <div class="bt-cards">
+          <div class="bt-card">
+            <div class="bt-card-label">Total Budget</div>
+            <div class="bt-card-value">&#8358;85.0M</div>
+            <div class="bt-card-sub">FY 2024</div>
+          </div>
+          <div class="bt-card">
+            <div class="bt-card-label">Actual Spend</div>
+            <div class="bt-card-value green">&#8358;61.2M</div>
+            <div class="bt-card-sub">YTD</div>
+          </div>
+          <div class="bt-card">
+            <div class="bt-card-label">Variance</div>
+            <div class="bt-card-value green">&#8358;-23.8M</div>
+            <div class="bt-card-sub">Under budget</div>
+          </div>
+          <div class="bt-card">
+            <div class="bt-card-label">Utilization Rate</div>
+            <div class="bt-card-value blue">72%</div>
+            <div class="bt-card-sub"><div style="width:216px;height:7px;background:#d9d9d9;border-radius:10px;margin-top:4px"><div style="width:148px;height:7px;background:#00b454;border-radius:10px"></div></div></div>
+          </div>
+        </div>
+
+        <div class="bt-section-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+          <span>Budget Alerts</span>
+        </div>
+        <div class="bt-alerts">
+          <div class="bt-alert-card red">
+            <div class="bt-alert-badges">
+              <span class="bt-alert-badge bt-alert-badge-outline" style="color:#e50303">IT</span>
+              <span class="bt-alert-badge bt-alert-badge-filled" style="color:#e50303">High</span>
+            </div>
+            <div class="bt-alert-text">Budget overspend by 12% (&#8358;3M)</div>
+          </div>
+          <div class="bt-alert-card amber">
+            <div class="bt-alert-badges">
+              <span class="bt-alert-badge bt-alert-badge-outline" style="color:#f39d1c">Sales</span>
+            </div>
+            <div class="bt-alert-text">Budget under-utilized by 30%</div>
+          </div>
+          <div class="bt-alert-card amber">
+            <div class="bt-alert-badges">
+              <span class="bt-alert-badge bt-alert-badge-outline" style="color:#f39d1c">Operations</span>
+            </div>
+            <div class="bt-alert-text">Budget under-utilized by 22.5%</div>
+          </div>
+        </div>
+
+        <div class="bt-charts">
+          <div class="bt-chart-panel" style="flex:0 0 520px">
+            <div class="bt-chart-title">Monthly Budget vs Actual</div>
+            <svg viewBox="0 0 540 320" style="width:100%;height:auto;display:block">
+              <line x1="52" y1="20" x2="52" y2="250" stroke="#e5e5e5"/>
+              <line x1="52" y1="250" x2="520" y2="250" stroke="#e5e5e5"/>
+              <text x="44" y="254" text-anchor="end" font-family="Inter" font-size="12" fill="#000">0</text>
+              <text x="44" y="171" text-anchor="end" font-family="Inter" font-size="12" fill="#000">3</text>
+              <text x="44" y="88" text-anchor="end" font-family="Inter" font-size="12" fill="#000">6</text>
+              <text x="44" y="24" text-anchor="end" font-family="Inter" font-size="12" fill="#000">9</text>
+              <line x1="52" y1="170" x2="520" y2="170" stroke="#00001a" stroke-opacity="0.15"/>
+              <line x1="52" y1="90" x2="520" y2="90" stroke="#00001a" stroke-opacity="0.15"/>
+              <line x1="52" y1="250" x2="520" y2="250" stroke="#00001a" stroke-opacity="0.3"/>
+
+              <g font-family="Inter" font-size="12" fill="#000" text-anchor="middle">
+                <text x="72" y="270">Jan</text>
+                <text x="111" y="270">Feb</text>
+                <text x="150" y="270">Mar</text>
+                <text x="189" y="270">Apr</text>
+                <text x="228" y="270">May</text>
+                <text x="267" y="270">Jun</text>
+                <text x="306" y="270">Jul</text>
+                <text x="345" y="270">Aug</text>
+                <text x="384" y="270">Sep</text>
+                <text x="423" y="270">Oct</text>
+                <text x="462" y="270">Nov</text>
+                <text x="501" y="270">Dec</text>
+              </g>
+
+              <g>
+                <rect x="65" y="55" width="14" height="195" rx="2" fill="#228b22"/>
+                <rect x="104" y="55" width="14" height="195" rx="2" fill="#228b22"/>
+                <rect x="143" y="55" width="14" height="195" rx="2" fill="#228b22"/>
+                <rect x="182" y="55" width="14" height="195" rx="2" fill="#228b22"/>
+                <rect x="221" y="55" width="14" height="195" rx="2" fill="#228b22"/>
+                <rect x="260" y="55" width="14" height="195" rx="2" fill="#228b22"/>
+                <rect x="299" y="55" width="14" height="195" rx="2" fill="#228b22"/>
+                <rect x="338" y="55" width="14" height="195" rx="2" fill="#228b22"/>
+                <rect x="377" y="55" width="14" height="195" rx="2" fill="#228b22"/>
+                <rect x="416" y="55" width="14" height="195" rx="2" fill="#228b22"/>
+                <rect x="455" y="55" width="14" height="195" rx="2" fill="#228b22"/>
+                <rect x="494" y="55" width="14" height="195" rx="2" fill="#228b22"/>
+
+                <rect x="83" y="95" width="14" height="155" rx="2" fill="#313eb2"/>
+                <rect x="122" y="75" width="14" height="175" rx="2" fill="#313eb2"/>
+                <rect x="161" y="85" width="14" height="165" rx="2" fill="#313eb2"/>
+                <rect x="200" y="45" width="14" height="205" rx="2" fill="#313eb2"/>
+                <rect x="239" y="120" width="14" height="130" rx="2" fill="#313eb2"/>
+                <rect x="278" y="105" width="14" height="145" rx="2" fill="#313eb2"/>
+                <rect x="317" y="60" width="14" height="190" rx="2" fill="#313eb2"/>
+                <rect x="356" y="125" width="14" height="125" rx="2" fill="#313eb2"/>
+                <rect x="395" y="70" width="14" height="180" rx="2" fill="#313eb2"/>
+                <rect x="434" y="145" width="14" height="105" rx="2" fill="#313eb2"/>
+                <rect x="473" y="240" width="14" height="10" rx="2" fill="#ff928a"/>
+                <rect x="512" y="240" width="14" height="10" rx="2" fill="#ff928a"/>
+              </g>
+            </svg>
+            <div style="display:flex;gap:20px;margin-top:8px;font-family:Inter;font-size:12px">
+              <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:12px;height:12px;background:#228b22;border:1px solid #228b22"></span>Budget</span>
+              <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:12px;height:12px;background:#313eb2;border:1px solid #313eb2"></span>Actual</span>
+            </div>
+          </div>
+          <div class="bt-util-card" style="flex:1;display:flex;flex-direction:column">
+            <div class="bt-chart-title">Department Utilization</div>
+            <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between">
+              <div class="bt-util-row">
+                <div class="bt-util-top"><span class="bt-util-name">Human Resources</span><span class="bt-util-pct green">90%</span></div>
+                <div class="bt-util-bar"><div class="bt-util-bar-fill" style="width:90%;background:#00b454"></div></div>
+              </div>
+              <div class="bt-util-row">
+                <div class="bt-util-top"><span class="bt-util-name">Information Technology</span><span class="bt-util-pct red">112%</span></div>
+                <div class="bt-util-bar"><div class="bt-util-bar-fill" style="width:100%;background:#e50303"></div></div>
+              </div>
+              <div class="bt-util-row">
+                <div class="bt-util-top"><span class="bt-util-name">Sales &amp; Marketing</span><span class="bt-util-pct">70%</span></div>
+                <div class="bt-util-bar"><div class="bt-util-bar-fill" style="width:70%;background:#00b454"></div></div>
+              </div>
+              <div class="bt-util-row">
+                <div class="bt-util-top"><span class="bt-util-name">Operations</span><span class="bt-util-pct">77.5%</span></div>
+                <div class="bt-util-bar"><div class="bt-util-bar-fill" style="width:77.5%;background:#00b454"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bt-table-wrap">
+          <div class="bt-table-top">
+            <div class="bt-table-title">Department Budgets</div>
+            <div class="bt-table-actions">
+              <div class="bt-table-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.5" width="20" height="20"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input placeholder="Search vendor or invoice number....">
+              </div>
+              <div class="bt-table-filter">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" width="18" height="18"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
+              </div>
+            </div>
+          </div>
+          <table class="bt-dept-table">
+            <tr>
+              <td style="width:130px"><div class="bt-dept-label">Human Resources</div><div class="bt-dept-sub">Manager: Jane Smith</div></td>
+              <td style="width:100px"><div class="bt-dept-label">&#8358;8,000,000</div><div class="bt-dept-sub">Budget</div></td>
+              <td style="width:100px"><div class="bt-dept-label">&#8358;7,200,000</div><div class="bt-dept-sub">Actual</div></td>
+              <td style="width:100px"><div class="bt-dept-label">&#8358;-800,000</div><div class="bt-dept-sub">Variance</div></td>
+              <td style="width:200px">
+                <div class="bt-dept-bar-wrap">
+                  <div class="bt-dept-bar"><div class="bt-dept-bar-fill" style="width:88%;background:#00b454"></div></div>
+                  <span class="bt-dept-pct green">90%</span>
+                </div>
+              </td>
+              <td style="text-align:right"><button class="bt-view-btn green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> View</button></td>
+            </tr>
+            <tr>
+              <td><div class="bt-dept-label">Information Technology</div><div class="bt-dept-sub">Manager: Mike Johnson</div></td>
+              <td><div class="bt-dept-label">&#8358;25,000,000</div><div class="bt-dept-sub">Budget</div></td>
+              <td><div class="bt-dept-label">&#8358;28,000,000</div><div class="bt-dept-sub">Actual</div></td>
+              <td><div class="bt-dept-label">+&#8358;3,000,000</div><div class="bt-dept-sub">Variance</div></td>
+              <td>
+                <div class="bt-dept-bar-wrap">
+                  <div class="bt-dept-bar"><div class="bt-dept-bar-fill" style="width:100%;background:#e50303"></div></div>
+                  <span class="bt-dept-pct red">112%</span>
+                </div>
+              </td>
+              <td style="text-align:right"><button class="bt-view-btn red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> View</button></td>
+            </tr>
+            <tr>
+              <td><div class="bt-dept-label">Sales &amp; Marketing</div><div class="bt-dept-sub">Manager: Sarah Williams</div></td>
+              <td><div class="bt-dept-label">&#8358;15,000,000</div><div class="bt-dept-sub">Budget</div></td>
+              <td><div class="bt-dept-label">&#8358;10,500,000</div><div class="bt-dept-sub">Actual</div></td>
+              <td><div class="bt-dept-label">&#8358;-4,500,000</div><div class="bt-dept-sub">Variance</div></td>
+              <td>
+                <div class="bt-dept-bar-wrap">
+                  <div class="bt-dept-bar"><div class="bt-dept-bar-fill" style="width:70%;background:#00b454"></div></div>
+                  <span class="bt-dept-pct">70%</span>
+                </div>
+              </td>
+              <td style="text-align:right"><button class="bt-view-btn green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> View</button></td>
+            </tr>
+            <tr>
+              <td><div class="bt-dept-label">Operations</div><div class="bt-dept-sub">Manager: David Brown</div></td>
+              <td><div class="bt-dept-label">&#8358;20,000,000</div><div class="bt-dept-sub">Budget</div></td>
+              <td><div class="bt-dept-label">&#8358;15,500,000</div><div class="bt-dept-sub">Actual</div></td>
+              <td><div class="bt-dept-label">&#8358;-4,500,000</div><div class="bt-dept-sub">Variance</div></td>
+              <td>
+                <div class="bt-dept-bar-wrap">
+                  <div class="bt-dept-bar"><div class="bt-dept-bar-fill" style="width:77.5%;background:#00b454"></div></div>
+                  <span class="bt-dept-pct">77.5%</span>
+                </div>
+              </td>
+              <td style="text-align:right"><button class="bt-view-btn green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> View</button></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="page-tax-compliance" class="page">
+      <div class="fin-header-text">Tax filings, compliance status, and audit trail management</div>
+      <div class="flex-sb mb10">
+        <div class="pr-tabs">
+          <div class="pr-tab active" data-tctab="calendar">Tax Calendar</div>
+          <div class="pr-tab" data-tctab="log">Tax Log</div>
+          <div class="pr-tab" data-tctab="compliance">Compliance</div>
+          <div class="pr-tab" data-tctab="audit">Audit Log</div>
+        </div>
+        <div class="flex-g8">
+          <button class="action-btn btn-outline"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Export</button>
+        </div>
+      </div>
+
+      <div class="pr-cards">
+        <div class="pr-card orange">
+          <svg class="pr-card-icon" viewBox="0 0 24 24" fill="#fff"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>
+          <div class="pr-card-label">Upcoming Deadlines</div>
+          <div class="pr-card-value">5</div>
+          <div class="pr-card-sub">Next: VAT due Apr 21</div>
+        </div>
+        <div class="pr-card green">
+          <svg class="pr-card-icon" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+          <div class="pr-card-label">Filed Returns</div>
+          <div class="pr-card-value">12</div>
+          <div class="pr-card-sub">This fiscal year</div>
+        </div>
+        <div class="pr-card purple">
+          <svg class="pr-card-icon" viewBox="0 0 24 24" fill="#fff"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+          <div class="pr-card-label">Compliance Score</div>
+          <div class="pr-card-value">94%</div>
+          <div class="pr-card-sub">Good standing</div>
+        </div>
+        <div class="pr-card yellow">
+          <svg class="pr-card-icon" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
+          <div class="pr-card-label">Open Audits</div>
+          <div class="pr-card-value">2</div>
+          <div class="pr-card-sub">1 overdue</div>
+        </div>
+      </div>
+
+      <div id="tc-calendar">
+        <div class="tc-section-title">Tax Calendar 2024</div>
+        <div class="pr-table-wrap">
+          <table class="pr-table">
+            <thead><tr><th>Tax Type</th><th>Filing Period</th><th>Due Date</th><th>Status</th><th>Amount Due</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>VAT</td><td>March 2024</td><td>Apr 21, 2024</td><td><span class="tc-stat-amber">Upcoming</span></td><td>&#8358;1,250,000</td><td><button class="bt-view-btn green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> File</button></td></tr>
+              <tr><td>CIT</td><td>Q1 2024</td><td>May 15, 2024</td><td><span class="tc-stat-amber">Upcoming</span></td><td>&#8358;4,800,000</td><td><button class="bt-view-btn green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Prepare</button></td></tr>
+              <tr><td>PAYE</td><td>March 2024</td><td>Apr 10, 2024</td><td><span class="tc-stat-red">Overdue</span></td><td>&#8358;890,000</td><td><button class="bt-view-btn red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> File Now</button></td></tr>
+              <tr><td>WHT</td><td>March 2024</td><td>Apr 15, 2024</td><td><span class="tc-stat-green">Filed</span></td><td>&#8358;420,000</td><td><button class="bt-view-btn green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Receipt</button></td></tr>
+              <tr><td>NHF</td><td>March 2024</td><td>Apr 10, 2024</td><td><span class="tc-stat-green">Filed</span></td><td>&#8358;185,000</td><td><button class="bt-view-btn green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Receipt</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tc-log" style="display:none">
+        <div class="tc-toolbar">
+          <div class="fin-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" placeholder="Search tax records...">
+          </div>
+          <div class="fin-tool-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg> Filter</div>
+          <div class="fin-tool-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Tax Type</div>
+        </div>
+        <div class="pr-table-wrap">
+          <table class="pr-table">
+            <thead><tr><th>Date</th><th>Tax Type</th><th>Reference</th><th>Amount</th><th>Status</th><th>Filed By</th></tr></thead>
+            <tbody>
+              <tr><td>Mar 28, 2024</td><td>WHT</td><td>WHT-2024-089</td><td>&#8358;420,000</td><td><span class="tc-stat-green">Filed</span></td><td>Jane Smith</td></tr>
+              <tr><td>Mar 25, 2024</td><td>NHF</td><td>NHF-2024-021</td><td>&#8358;185,000</td><td><span class="tc-stat-green">Filed</span></td><td>Jane Smith</td></tr>
+              <tr><td>Mar 15, 2024</td><td>CIT</td><td>CIT-Q1-2024</td><td>&#8358;4,800,000</td><td><span class="tc-stat-amber">In Progress</span></td><td>Mike Johnson</td></tr>
+              <tr><td>Feb 20, 2024</td><td>VAT</td><td>VAT-2024-037</td><td>&#8358;1,120,000</td><td><span class="tc-stat-green">Filed</span></td><td>Jane Smith</td></tr>
+              <tr><td>Feb 10, 2024</td><td>PAYE</td><td>PAYE-2024-044</td><td>&#8358;875,000</td><td><span class="tc-stat-green">Filed</span></td><td>Mike Johnson</td></tr>
+              <tr><td>Jan 31, 2024</td><td>CIT</td><td>CIT-Q4-2023</td><td>&#8358;4,500,000</td><td><span class="tc-stat-green">Filed</span></td><td>Jane Smith</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tc-compliance" style="display:none">
+        <div style="font-size:16px;font-weight:700;color:#000;margin:16px 0 12px">Compliance Status</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div style="background:#fff;border-radius:10px;padding:20px">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+              <div style="width:44px;height:44px;border-radius:50%;background:rgba(0,180,84,0.15);display:flex;align-items:center;justify-content:center">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#228b22" stroke-width="1.5" width="22" height="22"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+              </div>
+              <div><div style="font-size:16px;font-weight:700;color:#000">Tax Filing</div><div style="font-size:12px;color:#666">All returns filed on time</div></div>
+              <span style="margin-left:auto;background:#228b2220;color:#228b22;padding:2px 10px;border-radius:10px;font-size:12px">Compliant</span>
+            </div>
+            <div style="height:6px;background:#e5e5e5;border-radius:10px;overflow:hidden"><div style="width:100%;height:6px;background:#228b22;border-radius:10px"></div></div>
+          </div>
+          <div style="background:#fff;border-radius:10px;padding:20px">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+              <div style="width:44px;height:44px;border-radius:50%;background:rgba(0,180,84,0.15);display:flex;align-items:center;justify-content:center">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#228b22" stroke-width="1.5" width="22" height="22"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              </div>
+              <div><div style="font-size:16px;font-weight:700;color:#000">Withholding Tax</div><div style="font-size:12px;color:#666">All remittances up to date</div></div>
+              <span style="margin-left:auto;background:#228b2220;color:#228b22;padding:2px 10px;border-radius:10px;font-size:12px">Compliant</span>
+            </div>
+            <div style="height:6px;background:#e5e5e5;border-radius:10px;overflow:hidden"><div style="width:100%;height:6px;background:#228b22;border-radius:10px"></div></div>
+          </div>
+          <div style="background:#fff;border-radius:10px;padding:20px">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+              <div style="width:44px;height:44px;border-radius:50%;background:rgba(243,157,28,0.15);display:flex;align-items:center;justify-content:center">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#f39d1c" stroke-width="1.5" width="22" height="22"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+              </div>
+              <div><div style="font-size:16px;font-weight:700;color:#000">PAYE Remittance</div><div style="font-size:12px;color:#666">Last remittance overdue</div></div>
+              <span style="margin-left:auto;background:#f39d1c20;color:#f39d1c;padding:2px 10px;border-radius:10px;font-size:12px">Pending</span>
+            </div>
+            <div style="height:6px;background:#e5e5e5;border-radius:10px;overflow:hidden"><div style="width:60%;height:6px;background:#f39d1c;border-radius:10px"></div></div>
+          </div>
+          <div style="background:#fff;border-radius:10px;padding:20px">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+              <div style="width:44px;height:44px;border-radius:50%;background:rgba(49,62,178,0.15);display:flex;align-items:center;justify-content:center">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#313eb2" stroke-width="1.5" width="22" height="22"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <div><div style="font-size:16px;font-weight:700;color:#000">Statutory Returns</div><div style="font-size:12px;color:#666">Returns submitted to regulators</div></div>
+              <span style="margin-left:auto;background:#313eb220;color:#313eb2;padding:2px 10px;border-radius:10px;font-size:12px">In Review</span>
+            </div>
+            <div style="height:6px;background:#e5e5e5;border-radius:10px;overflow:hidden"><div style="width:75%;height:6px;background:#313eb2;border-radius:10px"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tc-audit" style="display:none">
+        <div class="tc-toolbar">
+          <div class="fin-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" placeholder="Search audit records...">
+          </div>
+          <div class="fin-tool-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg> Filter</div>
+          <div class="fin-tool-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Status</div>
+        </div>
+        <div class="pr-table-wrap">
+          <table class="pr-table">
+            <thead><tr><th>Audit ID</th><th>Type</th><th>Period</th><th>Status</th><th>Findings</th><th>Action Date</th></tr></thead>
+            <tbody>
+              <tr><td>AUD-2024-001</td><td>Internal - VAT</td><td>Q1 2024</td><td><span class="tc-stat-green">Completed</span></td><td>2 minor adjustments</td><td>Mar 20, 2024</td></tr>
+              <tr><td>AUD-2024-002</td><td>Internal - PAYE</td><td>Q1 2024</td><td><span class="tc-stat-blue">In Progress</span></td><td>Under review</td><td>Mar 18, 2024</td></tr>
+              <tr><td>AUD-2024-003</td><td>Regulatory - FIRS</td><td>FY 2023</td><td><span class="tc-stat-amber">Scheduled</span></td><td>-</td><td>Apr 25, 2024</td></tr>
+              <tr><td>AUD-2024-004</td><td>External - CIT</td><td>FY 2023</td><td><span class="tc-stat-amber">Pending</span></td><td>Awaiting documents</td><td>May 10, 2024</td></tr>
+              <tr><td>AUD-2023-012</td><td>Internal - WHT</td><td>Q4 2023</td><td><span class="tc-stat-green">Completed</span></td><td>No material findings</td><td>Jan 15, 2024</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="page-audit-support" class="page">
+      <div class="fin-header-text">Audit readiness, document management, and findings tracking</div>
+
+      <div class="as-readiness-main">
+        <div class="as-gauge">
+          <div class="as-gauge-bg">
+            <div class="as-gauge-inner">
+              <span class="as-gauge-text">87%</span>
+            </div>
+          </div>
+        </div>
+        <div class="as-readiness-info">
+          <div class="as-readiness-title">Audit Readiness Score</div>
+          <div class="as-readiness-sub">Based on 6 compliance categories</div>
+          <div class="as-readiness-status">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            <span>Ready for external audit</span>
+          </div>
+        </div>
+        <div class="as-metrics">
+          <div class="as-metric-card">
+            <div class="as-metric-label">Approval Workflows</div>
+            <div class="as-metric-value">93%</div>
+            <div class="as-metric-bar"><div class="as-metric-fill" style="width:93%;background:#228b22"></div></div>
+          </div>
+          <div class="as-metric-card">
+            <div class="as-metric-label">Tax Compliance</div>
+            <div class="as-metric-value">100%</div>
+            <div class="as-metric-bar"><div class="as-metric-fill" style="width:100%;background:#228b22"></div></div>
+          </div>
+          <div class="as-metric-card">
+            <div class="as-metric-label">Receipt Validation</div>
+            <div class="as-metric-value">100%</div>
+            <div class="as-metric-bar"><div class="as-metric-fill" style="width:100%;background:#228b22"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="as-tabs">
+        <div class="as-tab active" data-astab="overview">Overview</div>
+        <div class="as-tab" data-astab="vault">Document Vault</div>
+        <div class="as-tab" data-astab="activity">Activity</div>
+        <div class="as-tab" data-astab="findings">Findings</div>
+      </div>
+
+      <div id="as-overview">
+        <div class="as-compliance-grid">
+          <div class="as-comp-card"><div class="as-comp-title">Receipt Validation</div><div class="as-comp-status excellent">Excellent</div><div class="as-comp-bar"><div class="as-comp-fill" style="width:100%"></div></div><div class="as-comp-pct excellent">100%</div></div>
+          <div class="as-comp-card"><div class="as-comp-title">Approval Workflows</div><div class="as-comp-status excellent">Excellent</div><div class="as-comp-bar"><div class="as-comp-fill" style="width:90%"></div></div><div class="as-comp-pct excellent">90%</div></div>
+          <div class="as-comp-card"><div class="as-comp-title">Tax Compliance</div><div class="as-comp-status excellent">Excellent</div><div class="as-comp-bar"><div class="as-comp-fill" style="width:100%"></div></div><div class="as-comp-pct excellent">100%</div></div>
+        </div>
+        <div class="as-compliance-grid">
+          <div class="as-comp-card"><div class="as-comp-title">Budget Controls</div><div class="as-comp-status good">Good</div><div class="as-comp-bar"><div class="as-comp-fill warning" style="width:80%"></div></div><div class="as-comp-pct warning">80%</div></div>
+          <div class="as-comp-card"><div class="as-comp-title">CAPEX Documentation</div><div class="as-comp-status excellent">Excellent</div><div class="as-comp-bar"><div class="as-comp-fill" style="width:100%"></div></div><div class="as-comp-pct excellent">100%</div></div>
+          <div class="as-comp-card"><div class="as-comp-title">Audit Trail</div><div class="as-comp-status good">Good</div><div class="as-comp-bar"><div class="as-comp-fill warning" style="width:75%"></div></div><div class="as-comp-pct warning">75%</div></div>
+        </div>
+        <div class="as-summary-grid">
+          <div class="as-summary-card green"><div class="as-summary-value">42</div><div class="as-summary-label">Documents Verified</div><div class="as-summary-detail">Out of 48 total</div></div>
+          <div class="as-summary-card orange"><div class="as-summary-value">6</div><div class="as-summary-label">Pending Review</div><div class="as-summary-detail">Documents awaiting</div></div>
+          <div class="as-summary-card red"><div class="as-summary-value">3</div><div class="as-summary-label">Open Findings</div><div class="as-summary-detail">Require attention</div></div>
+          <div class="as-summary-card blue"><div class="as-summary-value">Dec 2023</div><div class="as-summary-label">Last Audit</div><div class="as-summary-detail">External audit</div></div>
+        </div>
+      </div>
+
+      <div id="as-vault" style="display:none">
+        <div class="as-filter-bar">
+          <div class="as-filter-input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+            <input type="text" placeholder="Search Document...">
+          </div>
+          <button class="as-filter-select" style="min-width:42px;padding:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg></button>
+          <div class="as-filter-select"><span>All Status</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></div>
+          <div class="as-filter-select"><span>All Categories</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></div>
+        </div>
+        <div class="as-doc-grid">
+          <div class="as-doc-card">
+            <div class="as-doc-status"><span class="as-doc-badge verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg> Verified</span></div>
+            <div class="as-doc-name">Q4 2023 Financial Statements.pdf</div>
+            <div class="as-doc-meta"><span>2.4 MB</span><span>Financial</span></div>
+            <div class="as-doc-footer"><div class="as-doc-uploader"><div class="as-uploader-avatar"><svg viewBox="0 0 35 35" fill="none"><circle cx="17.5" cy="17.5" r="17.5" fill="#c4c4c4"/><circle cx="17.5" cy="13" r="6" fill="#f5d0c0"/><ellipse cx="17.5" cy="28" rx="9" ry="7" fill="#f5d0c0"/></svg></div><div><div class="as-uploader-name">Jane Smith</div><div class="as-uploader-date">2024-01-15</div></div></div><div class="as-doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div></div>
+          </div>
+          <div class="as-doc-card">
+            <div class="as-doc-status"><span class="as-doc-badge verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg> Verified</span></div>
+            <div class="as-doc-name">CAPEX Proposals 2023.zip</div>
+            <div class="as-doc-meta"><span>5.2 MB</span><span>CAPEX</span></div>
+            <div class="as-doc-footer"><div class="as-doc-uploader"><div class="as-uploader-avatar"><svg viewBox="0 0 35 35" fill="none"><circle cx="17.5" cy="17.5" r="17.5" fill="#c4c4c4"/><circle cx="17.5" cy="13" r="6" fill="#f5d0c0"/><ellipse cx="17.5" cy="28" rx="9" ry="7" fill="#f5d0c0"/></svg></div><div><div class="as-uploader-name">Jane Smith</div><div class="as-uploader-date">2024-01-15</div></div></div><div class="as-doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div></div>
+          </div>
+          <div class="as-doc-card">
+            <div class="as-doc-status"><span class="as-doc-badge verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg> Verified</span></div>
+            <div class="as-doc-name">Annual Budget 2024.xlsx</div>
+            <div class="as-doc-meta"><span>1.8 MB</span><span>Budget</span></div>
+            <div class="as-doc-footer"><div class="as-doc-uploader"><div class="as-uploader-avatar"><svg viewBox="0 0 35 35" fill="none"><circle cx="17.5" cy="17.5" r="17.5" fill="#c4c4c4"/><circle cx="17.5" cy="13" r="6" fill="#f5d0c0"/><ellipse cx="17.5" cy="28" rx="9" ry="7" fill="#f5d0c0"/></svg></div><div><div class="as-uploader-name">Mike Johnson</div><div class="as-uploader-date">2024-01-15</div></div></div><div class="as-doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div></div>
+          </div>
+          <div class="as-doc-card">
+            <div class="as-doc-status"><span class="as-doc-badge verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg> Verified</span></div>
+            <div class="as-doc-name">Expense Policy v2.0.pdf</div>
+            <div class="as-doc-meta"><span>425 KB</span><span>Policy</span></div>
+            <div class="as-doc-footer"><div class="as-doc-uploader"><div class="as-uploader-avatar"><svg viewBox="0 0 35 35" fill="none"><circle cx="17.5" cy="17.5" r="17.5" fill="#c4c4c4"/><circle cx="17.5" cy="13" r="6" fill="#f5d0c0"/><ellipse cx="17.5" cy="28" rx="9" ry="7" fill="#f5d0c0"/></svg></div><div><div class="as-uploader-name">Jane Smith</div><div class="as-uploader-date">2024-01-15</div></div></div><div class="as-doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div></div>
+          </div>
+          <div class="as-doc-card">
+            <div class="as-doc-status"><span class="as-doc-badge pending"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Pending</span></div>
+            <div class="as-doc-name">VAT Returns - Dec 2023.pdf</div>
+            <div class="as-doc-meta"><span>856 KB</span><span>Tax</span></div>
+            <div class="as-doc-footer"><div class="as-doc-uploader"><div class="as-uploader-avatar"><svg viewBox="0 0 35 35" fill="none"><circle cx="17.5" cy="17.5" r="17.5" fill="#c4c4c4"/><circle cx="17.5" cy="13" r="6" fill="#f5d0c0"/><ellipse cx="17.5" cy="28" rx="9" ry="7" fill="#f5d0c0"/></svg></div><div><div class="as-uploader-name">Jane Smith</div><div class="as-uploader-date">2024-01-15</div></div></div><div class="as-doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div></div>
+          </div>
+          <div class="as-doc-card">
+            <div class="as-doc-status"><span class="as-doc-badge pending"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Pending</span></div>
+            <div class="as-doc-name">Bank Reconciliation - Dec 2023.pdf</div>
+            <div class="as-doc-meta"><span>1.2 MB</span><span>Financial</span></div>
+            <div class="as-doc-footer"><div class="as-doc-uploader"><div class="as-uploader-avatar"><svg viewBox="0 0 35 35" fill="none"><circle cx="17.5" cy="17.5" r="17.5" fill="#c4c4c4"/><circle cx="17.5" cy="13" r="6" fill="#f5d0c0"/><ellipse cx="17.5" cy="28" rx="9" ry="7" fill="#f5d0c0"/></svg></div><div><div class="as-uploader-name">Jane Smith</div><div class="as-uploader-date">2024-01-15</div></div></div><div class="as-doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="as-activity" style="display:none">
+        <div class="as-activity-list">
+          <div class="as-activity-card">
+            <div class="as-activity-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div>
+            <div class="as-activity-content">
+              <div class="as-activity-meta"><div class="as-activity-user"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> Jane Smith</div><div class="as-activity-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> 2 hours ago</div></div>
+              <div class="as-activity-title">Document uploaded</div>
+              <div class="as-activity-detail">Q4 2023 Financial Statements.pdf</div>
+            </div>
+          </div>
+          <div class="as-activity-card">
+            <div class="as-activity-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div>
+            <div class="as-activity-content">
+              <div class="as-activity-meta"><div class="as-activity-user"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> Mike Johnson</div><div class="as-activity-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> 2 hours ago</div></div>
+              <div class="as-activity-title">Finding resolved</div>
+              <div class="as-activity-detail">Budget variance explanation - IT Dept</div>
+            </div>
+          </div>
+          <div class="as-activity-card">
+            <div class="as-activity-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div>
+            <div class="as-activity-content">
+              <div class="as-activity-meta"><div class="as-activity-user"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> Audit Team</div><div class="as-activity-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> 2 hours ago</div></div>
+              <div class="as-activity-title">Document verified</div>
+              <div class="as-activity-detail">Annual Budget 2024.xlsx</div>
+            </div>
+          </div>
+          <div class="as-activity-card">
+            <div class="as-activity-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></div>
+            <div class="as-activity-content">
+              <div class="as-activity-meta"><div class="as-activity-user"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> System</div><div class="as-activity-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> 2 hours ago</div></div>
+              <div class="as-activity-title">New finding created</div>
+              <div class="as-activity-detail">Missing receipt for expense #EXP-2023-1542</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="as-findings" style="display:none">
+        <div class="as-filter-bar">
+          <div class="as-filter-input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+            <input type="text" placeholder="Search Findings...">
+          </div>
+          <button class="as-filter-select" style="min-width:42px;padding:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg></button>
+          <div class="as-filter-select"><span>All Severity</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></div>
+          <div class="as-filter-select"><span>All Status</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></div>
+        </div>
+        <div class="as-findings-table">
+          <div class="as-fth">
+            <div>Finding</div><div>Category</div><div>Assigned To</div><div>Due Date</div><div>Severity</div><div>Status</div>
+          </div>
+          <div class="as-ftr">
+            <div class="as-finding-title">Missing receipt for expense #EXP-2023-1542</div>
+            <div><span class="as-cat-badge">Receipts</span></div>
+            <div>John Doe</div>
+            <div>2024-01-25</div>
+            <div><span class="as-sev-badge medium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> Medium</span></div>
+            <div><span class="as-stat-badge open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Open</span></div>
+          </div>
+          <div class="as-ftr">
+            <div class="as-finding-title">Approval signature missing on advance #ADV-2023-089</div>
+            <div><span class="as-cat-badge">Approvals</span></div>
+            <div>Jane Smith</div>
+            <div>2024-01-20</div>
+            <div><span class="as-sev-badge high"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg> High</span></div>
+            <div><span class="as-stat-badge in-progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg> In Progress</span></div>
+          </div>
+          <div class="as-ftr">
+            <div class="as-finding-title">Budget variance explanation required - IT Dept</div>
+            <div><span class="as-cat-badge">Budget</span></div>
+            <div>Mike Johnson</div>
+            <div>2024-01-15</div>
+            <div><span class="as-sev-badge low"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg> Low</span></div>
+            <div><span class="as-stat-badge resolved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg> Resolved</span></div>
+          </div>
+          <div class="as-ftr">
+            <div class="as-finding-title">WHT certificate not attached to invoice #INV-2023-452</div>
+            <div><span class="as-cat-badge">Tax</span></div>
+            <div>Sarah Williams</div>
+            <div>2024-01-22</div>
+            <div><span class="as-sev-badge medium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> Medium</span></div>
+            <div><span class="as-stat-badge open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Open</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="proposalModal" class="modal-overlay" style="display:none">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span>New CAPEX Proposal</span>
+      <svg class="modal-close" id="modalClose" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </div>
+    <div class="modal-stepper" id="modalStepper"></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="modal-btn modal-btn-prev" id="modalPrev">Previous</button>
+      <button class="modal-btn modal-btn-next" id="modalNext">Next</button>
+    </div>
+  </div>
+</div>
+
+<div id="invoiceModal" class="inv-modal" style="display:none">
+  <div class="inv-modal-box">
+    <div class="inv-modal-title">Record New Invoice</div>
+    <svg class="inv-close" id="invModalClose" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    <div class="inv-field">
+      <div class="inv-label">Type</div>
+      <div class="inv-input-wrap" style="width:118px">
+        <input class="inv-input" value="Select type" readonly style="cursor:pointer">
+        <span class="inv-input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5"><polyline points="6 9 12 15 18 9"/></svg></span>
+      </div>
+    </div>
+    <div class="inv-field">
+      <div class="inv-label">Vendor/ Customer</div>
+      <input class="inv-input" placeholder="Enter name">
+    </div>
+    <div class="inv-field">
+      <div class="inv-label">Invoice name</div>
+      <input class="inv-input" placeholder="e.g., INV-2024-001">
+    </div>
+    <div class="inv-row">
+      <div class="inv-field">
+        <div class="inv-label">Invoice date</div>
+        <div class="inv-input-wrap" style="width:100%">
+          <input class="inv-input" value="dd/mm/yyyy" readonly style="cursor:pointer">
+          <span class="inv-input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+        </div>
+      </div>
+      <div class="inv-field">
+        <div class="inv-label">Due date</div>
+        <div class="inv-input-wrap" style="width:100%">
+          <input class="inv-input" value="dd/mm/yyyy" readonly style="cursor:pointer">
+          <span class="inv-input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+        </div>
+      </div>
+    </div>
+    <div class="inv-field">
+      <div class="inv-label">Amount</div>
+      <input class="inv-input" value="0.00">
+    </div>
+    <div class="inv-footer">
+      <button class="inv-btn inv-btn-outline" id="invModalCancel">Cancel</button>
+      <button class="inv-btn inv-btn-solid">Save Invoice</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var items = document.querySelectorAll('.nav-item[data-page]');
+  var pages = document.querySelectorAll('.page');
+  var bg = document.getElementById('navBg');
+  var headerTitle = document.getElementById('headerTitle');
+  var navTops = [151, 215, 279, 343, 407, 471, 535, 599];
+
+  function switchPage(pageId, idx) {
+    pages.forEach(function(p){ p.classList.remove('active'); });
+    var targetId = pageId === 'expenses-advances' ? 'financial-records' : pageId;
+    var target = document.getElementById('page-' + targetId);
+    if (target) target.classList.add('active');
+    items.forEach(function(it){ it.classList.remove('active'); });
+    if (items[idx]) items[idx].classList.add('active');
+    bg.style.top = navTops[idx] + 'px';
+    if (pageId === 'dashboard') {
+      headerTitle.innerHTML = '<h1>Dashboard</h1><span>Company Account Unit</span>';
+    } else if (pageId === 'financial-records' || pageId === 'expenses-advances') {
+      headerTitle.innerHTML = '<h1>' + (pageId === 'expenses-advances' ? 'Expenses &amp; Advances' : 'Financial Records') + '</h1><span>Company Account Unit</span>';
+      initFinRecords();
+    } else if (pageId === 'capex') {
+      headerTitle.innerHTML = '<h1>CAPEX Management</h1><span>Company Account Unit</span>';
+    } else if (pageId === 'payables-receivables') {
+      headerTitle.innerHTML = '<h1>Payables &amp; Receivables</h1><span>Company Account Unit</span>';
+    } else if (pageId === 'budget-tracker') {
+      headerTitle.innerHTML = '<h1>Budget Tracker</h1><span>Company Account Unit</span>';
+    } else if (pageId === 'tax-compliance') {
+      headerTitle.innerHTML = '<h1>Tax &amp; Compliance</h1><span>Company Account Unit</span>';
+    } else if (pageId === 'audit-support') {
+      headerTitle.innerHTML = '<h1>Audit Support</h1><span>Company Account Unit</span>';
+    }
+  }
+
+  items.forEach(function(item, idx){
+    item.addEventListener('click', function(){
+      var page = item.getAttribute('data-page');
+      if (!page) return;
+      switchPage(page, idx);
+    });
+  });
+
+  var finTableHead = document.getElementById('finTableHead');
+  var finTabBody = document.getElementById('finTableBody');
+  var finBalance = document.getElementById('finBalance');
+  var finBalanceAmount = document.querySelector('#finBalance .fin-balance-amount');
+  var finLastReconciled = document.getElementById('finLastReconciled');
+  var finSummaryCards = document.getElementById('finSummaryCards');
+  var finAdvancesCards = document.getElementById('finAdvancesCards');
+  var finTabs = document.querySelectorAll('#finTabs .fin-tab');
+  var finInitialized = false;
+
+  var receiptIcon = '<svg class="fin-receipt" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>';
+
+  var finData = {
+    'cash-book': {
+      layout: 'balance',
+      columns: ['Date','Description','Account Code','Debit','Credit','Balance','Status','Receipt'],
+      balance: '&#8358;3,227,500.00',
+      reconciled: 'Jan 13, 2024',
+      rows: [
+        ['2024-01-15','Office Supplies Purchase','6100-001','-','&#8358;45,000','&#8358;2,450,000','posted',1],
+        ['2024-01-15','Client Payment - ABC Ltd','4100-001','&#8358;500,000','-','&#8358;2,950,000','posted',1],
+        ['2024-01-14','Utility Bills - Electricity','6200-001','-','&#8358;125,000','&#8358;2,450,000','posted',1],
+        ['2024-01-14','Staff Advance - John Doe','1300-001','&#8358;100,000','-','&#8358;2,575,000','pending',0],
+        ['2024-01-13','Vendor Payment - XYZ Supplies','2100-001','-','&#8358;750,000','&#8358;2,475,000','reconciled',1],
+        ['2024-01-13','Bank Charges','6300-001','-','&#8358;2,500','&#8358;3,225,000','posted',1],
+        ['2024-01-12','Sales Revenue','4100-001','&#8358;800,000','-','&#8358;3,227,500','posted',1],
+        ['2024-01-12','Petty Cash Replenishment','1100-002','-','&#8358;100,000','&#8358;2,427,500','reconciled',1]
+      ]
+    },
+    'petty-cash': {
+      layout: 'summary',
+      columns: ['Date','Category','Description','Amount','Receipt','Approved By'],
+      totalImprest: '&#8358;500,000',
+      spentThisMonth: '&#8358;94,500',
+      remainingBalance: '&#8358;405,500',
+      rows: [
+        ['2024-01-15','Transportation','Taxi fare for client meeting','&#8358;12,500',1,'Jane Smith'],
+        ['2024-01-15','Stationery','Printer paper and ink','&#8358;28,500',1,'Jane Smith'],
+        ['2024-01-14','Refreshments','Team meeting snacks','&#8358;15,000',1,'-Mike Johnson'],
+        ['2024-01-14','Courier','Document delivery','&#8358;3,500',1,'Jane Smith'],
+        ['2024-01-13','Maintenance','AC repair','&#8358;45,000',1,'Mike Johnson']
+      ]
+    },
+    'cash-advances': {
+      layout: 'advances',
+      columns: ['Requested By','Amount','Description','Date','Status','Days Open','Progress'],
+      totalOutstanding: '&#8358;2,450,000',
+      pendingApproval: '3',
+      overdue: '1',
+      liquidated: '87%',
+      rows: [
+        ['Sarah Williams','&#8358;75,000','Client Entertainment','2024-01-12','Released','3','100%'],
+        ['Michael Brown','&#8358;200,000','Conference Registration','2024-01-08','Approved','7','0%'],
+        ['Emily Davis','&#8358;50,000','Office Supplies','2024-01-05','Pending','10','0%'],
+        ['Robert Wilson','&#8358;300,000','Site Inspection','2023-12-20','Overdue','35','25%']
+      ]
+    }
+  };
+
+  var statusIcons = {
+    posted: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>',
+    pending: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>',
+    reconciled: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>'
+  };
+
+  function renderFinTable(filter) {
+    var data = finData[filter];
+    if (!data) return;
+
+    if (data.layout === 'summary') {
+      finBalance.style.display = 'none';
+      finSummaryCards.style.display = 'flex';
+      finAdvancesCards.style.display = 'none';
+      document.getElementById('sumTotalImprest').innerHTML = data.totalImprest;
+      document.getElementById('sumSpent').innerHTML = data.spentThisMonth;
+      document.getElementById('sumRemaining').innerHTML = data.remainingBalance;
+    } else if (data.layout === 'advances') {
+      finBalance.style.display = 'none';
+      finSummaryCards.style.display = 'none';
+      finAdvancesCards.style.display = 'flex';
+      document.getElementById('advTotalOutstanding').innerHTML = data.totalOutstanding;
+      document.getElementById('advPendingApproval').innerHTML = data.pendingApproval;
+      document.getElementById('advOverdue').innerHTML = data.overdue;
+      document.getElementById('advLiquidated').innerHTML = data.liquidated;
+    } else {
+      finBalance.style.display = 'flex';
+      finSummaryCards.style.display = 'none';
+      finAdvancesCards.style.display = 'none';
+      finBalanceAmount.innerHTML = data.balance;
+      finLastReconciled.textContent = data.reconciled;
+    }
+
+    var headHtml = '';
+    data.columns.forEach(function(c){ headHtml += '<th>' + c + '</th>'; });
+    finTableHead.innerHTML = headHtml;
+
+    var bodyHtml = '';
+    data.rows.forEach(function(r){
+      var cols = data.columns.length;
+      bodyHtml += '<tr>';
+      for (var i = 0; i < cols; i++) {
+        if (data.columns[i] === 'Status') {
+          var sc = r[i];
+          var advColors = {Released:'#313eb2',Approved:'#228b22',Pending:'#f39d1c',Overdue:'#e50303'};
+          if (advColors[sc]) {
+            bodyHtml += '<td><span class="fin-status" style="background:' + advColors[sc] + '20;color:' + advColors[sc] + '">' + sc + '</span></td>';
+          } else {
+            bodyHtml += '<td><span class="fin-status ' + sc + '">' + statusIcons[sc] + ' ' + sc.charAt(0).toUpperCase() + sc.slice(1) + '</span></td>';
+          }
+        } else if (data.columns[i] === 'Receipt') {
+          bodyHtml += r[i] ? '<td>' + receiptIcon + '</td>' : '<td></td>';
+        } else if (data.columns[i] === 'Progress') {
+          var pct = parseInt(r[i]) || 0;
+          bodyHtml += '<td><div style="display:flex;align-items:center;gap:6px"><div style="width:50px;height:7px;background:#d9d9d9;border-radius:10px"><div style="width:' + pct + '%;height:7px;background:#00b454;border-radius:10px"></div></div><span>' + r[i] + '</span></div></td>';
+        } else {
+          bodyHtml += '<td>' + r[i] + '</td>';
+        }
+      }
+      bodyHtml += '</tr>';
+    });
+    finTabBody.innerHTML = bodyHtml;
+  }
+
+  function initFinRecords() {
+    if (finInitialized) return;
+    finInitialized = true;
+    finTabs.forEach(function(tab){
+      tab.addEventListener('click', function(){
+        finTabs.forEach(function(t){ t.classList.remove('active'); });
+        tab.classList.add('active');
+        renderFinTable(tab.getAttribute('data-filter'));
+      });
+    });
+    renderFinTable('cash-book');
+  }
+
+  var prTabs = document.querySelectorAll('#page-payables-receivables .pr-tab');
+  var prSections = { overview: document.getElementById('pr-overview'), payables: document.getElementById('pr-payables'), receivables: document.getElementById('pr-receivables') };
+  prTabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      prTabs.forEach(function(t){ t.classList.remove('active'); });
+      tab.classList.add('active');
+      var ptab = tab.getAttribute('data-ptab');
+      Object.keys(prSections).forEach(function(k){ prSections[k].style.display = k === ptab ? 'block' : 'none'; });
+    });
+  });
+
+  var tcTabs = document.querySelectorAll('#page-tax-compliance .pr-tab');
+  var tcSections = { calendar: document.getElementById('tc-calendar'), log: document.getElementById('tc-log'), compliance: document.getElementById('tc-compliance'), audit: document.getElementById('tc-audit') };
+  tcTabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      tcTabs.forEach(function(t){ t.classList.remove('active'); });
+      tab.classList.add('active');
+      var tctab = tab.getAttribute('data-tctab');
+      Object.keys(tcSections).forEach(function(k){ tcSections[k].style.display = k === tctab ? 'block' : 'none'; });
+    });
+  });
+
+  var asTabs = document.querySelectorAll('#page-audit-support .as-tab');
+  var asSections = { overview: document.getElementById('as-overview'), vault: document.getElementById('as-vault'), activity: document.getElementById('as-activity'), findings: document.getElementById('as-findings') };
+  asTabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      asTabs.forEach(function(t){ t.classList.remove('active'); });
+      tab.classList.add('active');
+      var astab = tab.getAttribute('data-astab');
+      Object.keys(asSections).forEach(function(k){ asSections[k].style.display = k === astab ? 'block' : 'none'; });
+    });
+  });
+
+  var steps = [
+    function(){
+      return '<div class="field-label">Asset/ Project Description</div><input class="field-input" placeholder="Describe the asset or project"><div class="field-row"><div><div class="field-label">Department</div><input class="field-input" value="IT" style="width:118px"></div><div><div class="field-label">Priority</div><input class="field-input" placeholder="Select Priority" style="width:118px"></div></div><div class="field-label">Business Justification</div><textarea class="field-input" placeholder="Explain why CAPEX is needed" rows="2"></textarea>';
+    },
+    function(){
+      return '<div class="field-row"><div><div class="field-label">Total Cost</div><input class="field-input" value="0.0" style="width:118px"></div><div><div class="field-label">Budget Code</div><input class="field-input" placeholder="Select Budget Code" style="width:133px"></div></div><div style="margin-top:12px;padding:4px 8px;background:#f5f5f5;border-radius:10px;font-size:10px;color:#228b22">Available: N5,000,000 | Required: N3,500,000</div><div class="field-label" style="margin-top:12px">Expected ROI (If applicable)</div><textarea class="field-input" placeholder="e.g., 25% in 2 years" rows="2"></textarea>';
+    },
+    function(){
+      return '<div class="field-label">Vendor/ Supplier</div><input class="field-input" placeholder="Enter vendor name"><div class="field-label">Expected Delivery Date</div><input class="field-input" placeholder="dd/mm/yyyy"><div class="field-label">Vendor Quotes</div><div style="border:1px dashed #f5f5f5;border-radius:10px;padding:16px;text-align:center;font-size:10px;color:#000;background:#fafafa">Upload vendor quotes<br>PDF, JPG, PNG up to 10MB</div>';
+    },
+    function(){
+      return '<div class="approver-card"><div class="approver-info"><span class="approver-role">Department Head</span><span class="approver-name">Jane Smith</span></div><span class="approver-badge" style="background:#228b2210;color:#228b22">Approved</span></div><div class="approver-card"><div class="approver-info"><span class="approver-role">Finance Manager</span><span class="approver-name">Mike Johnson</span></div><span class="approver-badge" style="background:#f39d1c10;color:#f39d1c">Pending</span></div><div class="approver-card"><div class="approver-info"><span class="approver-role">CFO</span><span class="approver-name">Robert Brown</span></div><span class="approver-badge" style="background:#313eb210;color:#313eb2">Awaiting</span></div>';
+    },
+    function(){
+      return '<div class="modal-success-icon"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div style="text-align:center;font-size:18px;color:#000;margin-bottom:4px">Proposal Submitted!</div><div style="text-align:center;font-size:11px;color:#000;font-weight:300">Your CAPEX proposal has been submitted for approval.</div><div style="text-align:center;font-size:11px;color:#000;font-weight:200;margin-top:4px">Reference: CPX006</div>';
+    }
+  ];
+
+  var modal = document.getElementById('proposalModal');
+  var modalBody = document.getElementById('modalBody');
+  var modalStepper = document.getElementById('modalStepper');
+  var modalPrev = document.getElementById('modalPrev');
+  var modalNext = document.getElementById('modalNext');
+  var modalClose = document.getElementById('modalClose');
+  var currentStep = 0;
+
+  function renderStepper(step) {
+    var h = '';
+    for (var i = 0; i < 5; i++) {
+      if (i > 0) h += '<div class="modal-step-line' + (i <= step ? ' done' : '') + '"></div>';
+      if (i < step) h += '<div class="modal-step done">&#10003;</div>';
+      else if (i === step) h += '<div class="modal-step active">' + (i + 1) + '</div>';
+      else h += '<div class="modal-step">' + (i + 1) + '</div>';
+    }
+    modalStepper.innerHTML = h;
+  }
+
+  function renderStep(step) {
+    modalBody.innerHTML = steps[step]();
+    renderStepper(step);
+    modalPrev.style.display = step === 0 ? 'none' : 'inline-block';
+    modalNext.textContent = step === 4 ? 'Done' : 'Next';
+  }
+
+  document.getElementById('capexNewProposalBtn').addEventListener('click', function(){
+    currentStep = 0;
+    renderStep(0);
+    modal.style.display = 'flex';
+  });
+
+  modalNext.addEventListener('click', function(){
+    if (currentStep === 4) {
+      modal.style.display = 'none';
+      return;
+    }
+    currentStep++;
+    renderStep(currentStep);
+  });
+
+  modalPrev.addEventListener('click', function(){
+    if (currentStep > 0) {
+      currentStep--;
+      renderStep(currentStep);
+    }
+  });
+
+  modalClose.addEventListener('click', function(){ modal.style.display = 'none'; });
+  modal.addEventListener('click', function(e){ if (e.target === modal) modal.style.display = 'none'; });
+
+  var capexDdOpen = null;
+  function toggleCapexDd(id, btnId) {
+    var dd = document.getElementById(id);
+    if (capexDdOpen && capexDdOpen !== dd) capexDdOpen.style.display = 'none';
+    dd.style.display = dd.style.display === 'none' ? 'block' : 'none';
+    capexDdOpen = dd.style.display === 'block' ? dd : null;
+  }
+  document.getElementById('capexStatusBtn').addEventListener('click', function(e){ e.stopPropagation(); toggleCapexDd('capexStatusDropdown', 'capexStatusBtn'); });
+  document.getElementById('capexDeptBtn').addEventListener('click', function(e){ e.stopPropagation(); toggleCapexDd('capexDeptDropdown', 'capexDeptBtn'); });
+  document.querySelectorAll('.capex-dropdown-item').forEach(function(item){
+    item.addEventListener('click', function(){
+      var dd = this.closest('.capex-dropdown');
+      var btn = dd.parentElement;
+      var txt = this.textContent;
+      var textNode = Array.from(btn.childNodes).filter(function(n){ return n.nodeType === 3 && n.textContent.trim(); })[0];
+      if (textNode) textNode.textContent = ' ' + txt;
+      dd.style.display = 'none';
+      capexDdOpen = null;
+    });
+  });
+  document.addEventListener('click', function(){ if (capexDdOpen) { capexDdOpen.style.display = 'none'; capexDdOpen = null; } });
+
+  document.getElementById('prStatusPayablesBtn').addEventListener('click', function(e){ e.stopPropagation(); toggleCapexDd('prStatusPayablesDropdown', 'prStatusPayablesBtn'); });
+  document.querySelectorAll('#prStatusPayablesDropdown .pr-dd-item').forEach(function(item){
+    item.addEventListener('click', function(){
+      var dd = document.getElementById('prStatusPayablesDropdown');
+      var txt = this.getAttribute('data-value');
+      var btn = document.getElementById('prStatusPayablesBtn');
+      var textNode = Array.from(btn.childNodes).filter(function(n){ return n.nodeType === 3 && n.textContent.trim(); })[0];
+      if (textNode) textNode.textContent = ' ' + txt.charAt(0).toUpperCase() + txt.slice(1);
+      dd.style.display = 'none';
+      capexDdOpen = null;
+    });
+  });
+
+  document.getElementById('prStatusReceivablesBtn').addEventListener('click', function(e){ e.stopPropagation(); toggleCapexDd('prStatusReceivablesDropdown', 'prStatusReceivablesBtn'); });
+  document.querySelectorAll('#prStatusReceivablesDropdown .pr-dd-item').forEach(function(item){
+    item.addEventListener('click', function(){
+      var dd = document.getElementById('prStatusReceivablesDropdown');
+      var txt = this.getAttribute('data-value');
+      var btn = document.getElementById('prStatusReceivablesBtn');
+      var textNode = Array.from(btn.childNodes).filter(function(n){ return n.nodeType === 3 && n.textContent.trim(); })[0];
+      if (textNode) textNode.textContent = ' ' + txt.charAt(0).toUpperCase() + txt.slice(1);
+      dd.style.display = 'none';
+      capexDdOpen = null;
+    });
+  });
+
+  var invModal = document.getElementById('invoiceModal');
+  document.getElementById('recordInvoiceBtn').addEventListener('click', function(){ invModal.style.display = 'flex'; });
+  document.getElementById('invModalClose').addEventListener('click', function(){ invModal.style.display = 'none'; });
+  document.getElementById('invModalCancel').addEventListener('click', function(){ invModal.style.display = 'none'; });
+  invModal.addEventListener('click', function(e){ if (e.target === invModal) invModal.style.display = 'none'; });
+})();
+</script>
+</body>
+</html>
